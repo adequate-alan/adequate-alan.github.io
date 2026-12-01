@@ -429,3 +429,16 @@ footer a { color: var(--muted); }
 .p-links .text-link:hover { text-decoration-color: currentColor; }
 .p-links .btn .arrow { transition: transform 0.2s ease; }
 .p-links .btn:hover .arrow { transform: translateX(3px); }
+
+/* Core capabilities panel */
+.caps li { display: grid; grid-template-columns: 22px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.caps svg { width: 22px; height: 22px; color: var(--accent); margin-top: 2px; }
+.caps h3 { font-size: 1.08rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.caps p { margin-top: 4px; font-size: 0.93rem; line-height: 1.5; color: var(--text-2); }
+.proof { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: baseline; padding: 20px 0 2px; text-decoration: none; color: inherit; }
+.proof-num { font-family: var(--serif); font-size: 3rem; line-height: 0.9; color: var(--accent); }
+.proof-text strong { display: block; font-size: 1rem; font-weight: 600; color: var(--text); }
+.proof-text span { display: block; margin-top: 4px; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.proof:hover strong { color: var(--accent); }
+.chart.in-project { margin-top: 22px; padding: 16px 0 14px; border-bottom: 1px solid var(--rule); }
+.chart.in-project .bar-row { grid-template-columns: 80px 1fr 44px; }
