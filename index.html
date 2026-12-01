@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261201c">
+  <link rel="stylesheet" href="assets/style.css?v=20261201d">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -123,25 +123,25 @@
         <aside class="ledger" aria-labelledby="ledger-h">
           <div class="ledger-head">
             <h2 id="ledger-h">Selected results</h2>
-            <span>Adequate</span>
           </div>
           <div class="focal">
-            <p class="focal-num num">&minus;14%</p>
-            <p class="focal-label">Lower forecast error than a season-average baseline, in a backtest without look-ahead data.</p>
+            <p class="focal-num">14%</p>
+            <p class="focal-title">Reduction in forecast error</p>
+            <p class="focal-label">Compared with a season-average baseline across 2,108 out-of-sample predictions.</p>
           </div>
           <div class="chart">
             <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.86">
               <span>Baseline</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.86</span>
             </div>
             <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.33">
-              <span>My model</span><span class="bar"><i style="width:86.3%"></i></span><span class="num">3.33</span>
+              <span>Adequate</span><span class="bar"><i style="width:86.3%"></i></span><span class="num">3.33</span>
             </div>
-            <p class="chart-note">Mean absolute error, lower is better.</p>
+            <p class="chart-note">Mean absolute error · Lower is better</p>
           </div>
           <ul class="ledger-rows">
-            <li><span class="label">Backtest cases</span><span class="src">Out-of-sample, Adequate</span><span class="num">2,108</span></li>
-            <li><span class="label">Rank correlation</span><span class="src">Baseline vs. model, Adequate</span><span class="num"><small>0.49 &rarr;</small>0.56</span></li>
-            <li><span class="label">Automated test cases</span><span class="src">Draft Assistant, run before every deploy</span><span class="num">938</span></li>
+            <li><span class="label">Backtest sample</span><span class="src">Out-of-sample predictions</span><span class="num">2,108</span></li>
+            <li><span class="label">Ranking performance</span><span class="src">Rank correlation</span><span class="num">0.49 &rarr; 0.56</span></li>
+            <li><span class="label">Automated test cases</span><span class="src">Draft Assistant</span><span class="num">938</span></li>
           </ul>
         </aside>
       </div>
@@ -175,7 +175,7 @@
             <h3 id="p-adequate">Adequate</h3>
             <p class="tagline">Valuation, forecasting and market analysis</p>
             <ul class="results" aria-label="Key figures">
-              <li><span class="num">&minus;14%</span><span>forecast error vs. a season-average baseline</span></li>
+              <li><span class="num">14%</span><span>lower forecast error than a season-average baseline</span></li>
               <li><span class="num">2,108</span><span>cases in an out-of-sample backtest</span></li>
               <li><span class="num">23</span><span>Python scripts on scheduled data jobs</span></li>
             </ul>
