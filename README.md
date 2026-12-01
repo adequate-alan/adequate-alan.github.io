@@ -8,7 +8,7 @@ Plain HTML and CSS with no build step, served by GitHub Pages from the `main` br
 |---|---|
 | `index.html` | The page |
 | `assets/style.css` | Styles (light and dark mode, print) |
-| `resume/Alan_Muniz_Resume.pdf` | Current résumé |
+| `resume/Alan_Muniz_Resume.pdf` | Current resume |
 | `favicon.svg` | Site icon |
 
-To update the résumé, replace the PDF and keep the same file name so existing links keep working.
+To update the resume, replace the PDF and keep the same file name so existing links keep working.
