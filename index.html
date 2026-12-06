@@ -256,24 +256,25 @@
        (act_rev - bud_rev) * bud_gm  <span class="k">AS</span> volume_effect,
        (act_gm - bud_gm) * act_rev   <span class="k">AS</span> rate_effect
 <span class="k">FROM</span> gm</pre>
-            <figcaption class="caption">From the project's SQL variance bridge. Fictional company, synthetic data.</figcaption>
+            <figcaption class="caption">From the project's SQL variance bridge. Fictional company, simulated data.</figcaption>
           </figure>
           <div>
-            <p class="p-meta"><span class="state pending">In progress</span></p>
+            <p class="p-meta"><span class="state">SQL &amp; Python complete</span><span class="state pending">Power BI in progress</span></p>
             <h3 id="p-fa">Financial Analytics</h3>
-            <p class="tagline">Corporate finance, FP&amp;A and business intelligence</p>
+            <p class="tagline">FP&amp;A reporting and variance analysis for a simulated distributor</p>
             <ul class="results" aria-label="Key figures">
-              <li><span class="num">15</span><span>SQL analysis queries</span></li>
+              <li><span class="num">$459K</span><span>gross profit shortfall traced to its cause</span></li>
               <li><span class="num">13</span><span>automated close and data controls</span></li>
-              <li><span class="num">8</span><span>public peers benchmarked from SEC filings</span></li>
+              <li><span class="num">19</span><span>automated tests passing on every update</span></li>
             </ul>
             <ul class="points">
-              <li>Financial statements, budget vs. actual, AR aging and DSO for a mid-size distributor, built on a SQL star schema.</li>
-              <li>A Python pipeline with month-end close controls and a backtested revenue forecast.</li>
-              <li>Peer benchmarking with real 10-K data from SEC EDGAR, kept separate from the synthetic data. Power BI report in progress.</li>
+              <li>A SQL star schema with 10 reporting views and 15 analysis queries covering financial statements, budget vs. actual variance, AR aging, DSO and cash flow for a simulated $50M distributor (3 years, 24K invoices, about 160K ledger lines).</li>
+              <li>Investigated a $459K gross profit shortfall against budget: lower sales volume drove almost all of it (&minus;$481K), while margins were on plan (+$23K).</li>
+              <li>A Python pipeline with month-end close controls, a backtested revenue forecast and benchmarking against 8 public distributors using real SEC 10-K data, kept separate from the simulated data.</li>
+              <li>Power BI report in progress: its DAX measures and page designs are done.</li>
             </ul>
             <p class="tools">SQL · Python · pandas · Power BI · DAX · GitHub Actions</p>
-            <p class="domain">Data: a fictional company with synthetic books, plus real SEC data for peers, labeled separately.</p>
+            <p class="domain">Data: a fictional company with simulated books, plus real SEC data for peers, labeled separately.</p>
             <!-- REPO: when public, replace with links to the repository and its case study -->
             <div class="p-links">
               <span class="soon">Code and case study coming soon</span>
