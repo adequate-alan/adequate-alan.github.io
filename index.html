@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207y">
+  <link rel="stylesheet" href="assets/style.css?v=20261207z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -236,14 +236,25 @@
               <li><span class="num">2,108</span><span>cases in an out-of-sample backtest</span></li>
               <li><span class="num">5</span><span>external data sources combined and refreshed on a schedule</span></li>
             </ul>
-            <div class="chart in-project">
-              <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.86">
-                <span>Baseline</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.86</span>
+            <div class="chart in-project bt" id="bt">
+              <div class="bt-head">
+                <p class="bt-q">Average forecast error, model vs. season average</p>
+                <div class="bt-chips" role="group" aria-label="Split the backtest results">
+                  <span class="bt-pill" aria-hidden="true"></span>
+                  <button type="button" aria-pressed="true" data-split="all">All</button>
+                  <button type="button" aria-pressed="false" data-split="pos">By position</button>
+                  <button type="button" aria-pressed="false" data-split="week">By week</button>
+                </div>
               </div>
-              <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.24">
-                <span>Adequate</span><span class="bar"><i style="width:83.9%"></i></span><span class="num">3.24</span>
+              <div class="bt-rows" id="bt-rows" aria-live="polite">
+                <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.86">
+                  <span>Season average</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.86</span>
+                </div>
+                <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.24">
+                  <span>Adequate</span><span class="bar"><i style="width:83.9%"></i></span><span class="num">3.24</span>
+                </div>
               </div>
-              <p class="chart-note">Average forecast error (mean absolute error) · Lower is better</p>
+              <p class="chart-note">Mean absolute error in fantasy points per game, 2024&ndash;25 seasons, 2,108 cases &middot; Lower is better</p>
             </div>
             <ul class="points">
               <li>A statistical forecasting model, backtested without look-ahead data. It also ranks players better: rank correlation rose from 0.50 to 0.57.</li>
@@ -1182,6 +1193,55 @@
         });
       }
     })();
+
+      /* Adequate backtest explorer (Dec 7). Figures from ros_backtest.py run on Dec 7, 2026: mean absolute error in PPG,
+         model vs. season-average baseline, pooled over 2024-25 cutoff weeks 2-10 (2,108 cases). */
+      (function () {
+        var box = document.getElementById("bt"); if (!box) return;
+        var rows = document.getElementById("bt-rows"), pill = box.querySelector(".bt-pill"), btns = box.querySelectorAll(".bt-chips button");
+        var D = {
+          all: [["All", 3.242, 3.856]],
+          pos: [["QB", 3.426, 4.318], ["RB", 3.238, 3.638], ["WR", 3.198, 3.858], ["TE", 3.134, 3.691]],
+          week: [["Week 2", 3.1953, 4.3109], ["Week 3", 3.100, 3.814], ["Week 4", 3.209, 3.834], ["Week 6", 3.254, 3.689], ["Week 8", 3.241, 3.684], ["Week 10", 3.454, 3.802]]
+        };
+        var MAX = 4.4, reduce = matchMedia("(prefers-reduced-motion: reduce)");
+        function f2(x) { return x.toFixed(2); }
+        function html(split) {
+          return '<p class="bt-key" aria-hidden="true"><i class="k-base"></i>Season average<i class="k-model"></i>Adequate</p>' + D[split].map(function (r) {
+            var pct = Math.round((1 - r[1] / r[2]) * 100);
+            return '<div class="bt-g" role="img" aria-label="' + r[0] + ': Adequate ' + f2(r[1]) + ' vs season average ' + f2(r[2]) + ', ' + pct + '% lower">' +
+              '<span class="bt-l">' + r[0] + '</span><span class="bt-bars"><span class="bar"><i style="width:' + (r[2] / MAX * 100).toFixed(1) + '%"></i></span>' +
+              '<span class="bar model"><i style="width:' + (r[1] / MAX * 100).toFixed(1) + '%"></i></span></span>' +
+              '<span class="bt-v"><b>' + f2(r[1]) + '</b> vs ' + f2(r[2]) + '</span><span class="bt-d">&minus;' + pct + '%</span></div>';
+          }).join("");
+        }
+        function place(b, animate) {
+          if (!pill || !b) return;
+          pill.style.transition = animate && !reduce.matches ? "" : "none";
+          pill.style.width = b.offsetWidth + "px";
+          pill.style.transform = "translateX(" + b.offsetLeft + "px)";
+        }
+        function grow() {
+          if (reduce.matches) return;
+          rows.querySelectorAll(".bar i").forEach(function (i) { i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" }); });
+        }
+        btns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.getAttribute("aria-pressed") === "true") return;
+            btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            place(b, true);
+            rows.innerHTML = html(b.dataset.split); grow();
+          });
+        });
+        rows.innerHTML = html("all");
+        requestAnimationFrame(function () { place(box.querySelector('.bt-chips [aria-pressed="true"]'), false); });
+        addEventListener("resize", function () { place(box.querySelector('.bt-chips [aria-pressed="true"]'), false); });
+        if (document.fonts) document.fonts.ready.then(function () { place(box.querySelector('.bt-chips [aria-pressed="true"]'), false); });
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { grow(); io.disconnect(); } }, { threshold: 0.6 });
+          io.observe(rows);
+        }
+      })();
   </script>
 </body>
 </html>
