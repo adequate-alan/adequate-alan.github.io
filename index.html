@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207i">
+  <link rel="stylesheet" href="assets/style.css?v=20261207k">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -189,8 +189,8 @@
           <h2 id="about-h">About</h2>
         </div>
         <div class="about-body">
-          <p class="about-lead">I bring finance, data and technology together.</p>
-          <p>I'm Alan, a UCF finance graduate with a minor in computer science, based in Orlando. My interests span financial analysis, forecasting, data analytics and automation.</p>
+          <h3 class="about-lead">I&rsquo;m Alan, a finance and technology professional based in <mark>Orlando</mark>.</h3>
+          <p>I bring finance, data and technology together. I'm a UCF finance graduate with a minor in computer science, and my interests span financial analysis, forecasting, data analytics and automation.</p>
           <p>I combine hands-on financial reporting experience with technical skills to build tools, analyze complex data and make better-informed decisions.</p>
           <dl class="about-stats">
             <div class="st-green"><dt>16%</dt><dd>Reduction in forecast error</dd></div>
@@ -613,17 +613,19 @@
       lb.addEventListener("close", function () { stopAll(); lbBusy = false; lb.style.transformOrigin = ""; });
 
       // Lanyard badge (Dec 7). The clip point hangs from the header on a strap of rest length L (CSS --rope).
-      // Dragging moves it (the strap stretches up to 1.7L); on release it falls back under gravity, the strap acts as
-      // a stiff spring when stretched, and the swing dies out within a couple of seconds. The loop only runs while
-      // something moves. A tap or Enter/Space flips the card; arrow keys give it a push. Reduced motion: no physics,
-      // no drag, the flip is instant (the global transition: none).
+      // Pull it and the strap stretches like elastic (up to L + 180-260px); let go and the strap, a stiff spring,
+      // slingshots it back past its rest point before it swings out and settles. The loop only runs while something
+      // moves. A tap or Enter/Space flips the card; arrow keys give it a push. Dragging is direct manipulation, so it
+      // works under reduced motion too (Alan's phone has it on, Dec 7); there the flip is instant (transition: none).
       (function () {
         var wrap = document.getElementById("lanyard");
         var badge = document.getElementById("badge");
         if (!wrap || !badge) return;
         var strap = wrap.querySelector(".strap");
         var x = 0, y = 0, vx = 0, vy = 0, L = 150, raf = 0, last = 0;
-        var drag = null, moved = false;
+        var drag = null, moved = false, lastMove = 0;
+        // How far the strap can be pulled: a long elastic reach, so letting go slingshots the badge back.
+        function reach() { return L + Math.min(260, Math.max(180, window.innerWidth * 0.3)); }
         function rope() { return parseFloat(getComputedStyle(wrap).getPropertyValue("--rope")) || 150; }
         function render() {
           var d = Math.sqrt(x * x + y * y) || 1;
@@ -635,16 +637,20 @@
         }
         function reset() { L = rope(); x = 0; y = L; vx = vy = 0; render(); }
         function step(dt) {
-          var g = 2600, k = 260, damp = 2.6;
+          var g = 2600, k = 460, damp = 2.1;
           var d = Math.sqrt(x * x + y * y) || 1, ux = x / d, uy = y / d;
           var ax = 0, ay = g;
           var L0 = L - g / k; // natural length, so the strap settles at exactly L under gravity
           if (d > L0) { ax -= k * (d - L0) * ux; ay -= k * (d - L0) * uy; }
           ax -= damp * vx; ay -= damp * vy;
-          vx += ax * dt; vy += ay * dt; x += vx * dt; y += vy * dt;
+          vx += ax * dt; vy += ay * dt;
+          // Speed cap: enough to whip the badge back up to about the anchor, never off the top of the screen.
+          var sp = Math.sqrt(vx * vx + vy * vy), cap = Math.sqrt(2 * g * (L + 90));
+          if (sp > cap) { vx *= cap / sp; vy *= cap / sp; }
+          x += vx * dt; y += vy * dt;
           d = Math.sqrt(x * x + y * y) || 1;
           if (d < L * 0.6) { var s = L * 0.6 / d; x *= s; y *= s; }
-          if (d > L * 1.8) { var t = L * 1.8 / d; x *= t; y *= t; vx *= 0.5; vy *= 0.5; }
+          if (d > reach() + 60) { var t = (reach() + 60) / d; x *= t; y *= t; vx *= 0.6; vy *= 0.6; }
         }
         function tick(now) {
           raf = 0;
@@ -652,14 +658,14 @@
           if (!drag) for (var i = 0; i < 6; i++) step(dt / 6);
           render();
           var still = !drag && Math.abs(vx) < 4 && Math.abs(vy) < 4 && Math.abs(x) < 0.6 && Math.abs(y - L) < 0.6;
-          if (still) { reset(); last = 0; } else raf = requestAnimationFrame(tick);
+          if (still) { reset(); last = 0; wrap.classList.remove("live"); } else raf = requestAnimationFrame(tick);
         }
-        function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+        function wake() { wrap.classList.add("live"); if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
         var box = null; // the strap anchor's box, read once per drag, not on every move
         function local(e) { var r = box || wrap.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top }; }
 
         badge.addEventListener("pointerdown", function (e) {
-          if (calm() || e.button !== 0) return;
+          if (e.button !== 0) return;
           box = wrap.getBoundingClientRect();
           var p = local(e);
           drag = { id: e.pointerId, ox: p.x - x, oy: p.y - y, px: p.x, py: p.y, t: performance.now(), sx: e.clientX, sy: e.clientY };
@@ -672,15 +678,17 @@
           if (!drag || e.pointerId !== drag.id) return;
           if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) moved = true;
           var p = local(e), now = performance.now(), dt = Math.max(0.008, (now - drag.t) / 1000);
-          var nx = p.x - drag.ox, ny = p.y - drag.oy, d = Math.sqrt(nx * nx + ny * ny) || 1, max = L * 1.7;
+          var nx = p.x - drag.ox, ny = p.y - drag.oy, d = Math.sqrt(nx * nx + ny * ny) || 1, max = reach();
           if (d > max) { nx *= max / d; ny *= max / d; }
           vx = 0.6 * vx + 0.4 * (nx - x) / dt; vy = 0.6 * vy + 0.4 * (ny - y) / dt;
-          x = nx; y = ny; drag.t = now;
+          x = nx; y = ny; drag.t = now; lastMove = now;
         });
         function release(e) {
           if (!drag || e.pointerId !== drag.id) return;
           drag = null; box = null; badge.classList.remove("dragging");
-          vx = Math.max(-2400, Math.min(2400, vx)); vy = Math.max(-2400, Math.min(2400, vy));
+          // A pull that was held still releases from rest, so the strap alone fires it (the slingshot).
+          if (performance.now() - lastMove > 90) { vx = 0; vy = 0; }
+          vx = Math.max(-4000, Math.min(4000, vx)); vy = Math.max(-4000, Math.min(4000, vy));
           wake();
         }
         badge.addEventListener("pointerup", release);
@@ -690,7 +698,7 @@
           badge.setAttribute("aria-pressed", badge.getAttribute("aria-pressed") === "true" ? "false" : "true");
         });
         badge.addEventListener("keydown", function (e) {
-          if (calm() || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+          if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
           e.preventDefault();
           vx += e.key === "ArrowLeft" ? -450 : 450;
           wake();

@@ -783,10 +783,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .badge-name { font-size: 2rem; }
   .badge-big { font-size: 3.1rem; margin-top: 20px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .badge { cursor: pointer; }
-  .hint-drag { display: none; }
-}
+/* The badge can be flung well past the page edge; clip sideways so phones never get a horizontal scroll. */
+.hero { overflow-x: clip; }
 @media print { .lanyard { display: none; } }
 .hint-tap { display: none; }
 @media (pointer: coarse) { .hint-click { display: none; } .hint-tap { display: inline; } }
@@ -794,7 +792,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 /* About section (Dec 7, from the reference site Alan liked): a short first-person story that ends on a highlighted
    "let's talk" line and two actions. */
 .about-body { max-width: 40em; }
-.about-lead { font-family: var(--display); font-weight: 800; font-stretch: 87.5%; text-transform: uppercase; font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.02; text-wrap: balance; margin-bottom: 22px; }
+.about-lead { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: clamp(2.4rem, 5.2vw, 4rem); line-height: 0.92; color: var(--text); text-wrap: balance; margin-bottom: 22px; }
 .about-body p + p { margin-top: 16px; }
 .about-body p:not(.about-lead) { font-size: 1.06rem; line-height: 1.65; color: var(--text-2); }
 .about-body .about-close { margin-top: 26px; color: var(--text); font-weight: 600; font-size: 1.14rem; }
@@ -839,3 +837,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .about-stats .st-yellow { background: var(--yellow); }
 .about-stats dt { font-family: var(--display); font-weight: 900; font-stretch: 75%; font-size: clamp(2.6rem, 5vw, 3.4rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
 .about-stats dd { margin: 8px 0 0; font: 700 0.72rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+
+.about-lead mark { background: var(--yellow); color: var(--ink); padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* A slingshot can fling the badge up past the header; while it moves it draws above the header, and drops back
+   under it once still so scrolling never puts the badge over the header. */
+.lanyard.live { z-index: 60; }
