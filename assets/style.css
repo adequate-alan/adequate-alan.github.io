@@ -647,3 +647,9 @@ footer a { color: var(--muted); }
   .shot, .fa-visual { box-shadow: 6px 6px 0 var(--pa, var(--line)); margin-right: 6px; }
   .ledger { box-shadow: 6px 6px 0 var(--line); margin-right: 6px; }
 }
+
+/* Privacy page (Dec 7, 2026 site review): plain reading column, site type */
+.privacy-page h1 { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.01em; font-size: 2.8rem; line-height: 0.92; margin-bottom: 24px; }
+.privacy-page p { max-width: 62ch; margin-bottom: 14px; line-height: 1.6; }
+.privacy-page .privacy-updated { color: var(--muted); font-size: 0.88rem; }
+footer a { text-decoration: underline; text-underline-offset: 3px; }
