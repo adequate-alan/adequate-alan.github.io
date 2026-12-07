@@ -64,6 +64,7 @@ A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour 
 - Cards: 14px radius, 3px solid line border, hard offset shadow. Controls: 2px borders, pill buttons.
 - Buttons press by dropping into their shadow (the neo-brutal press).
 - Project screenshots sit under an accent title bar and open in a lightbox.
+- Favicon (pending the UI/UX audit's open PR): a black Archivo 900 "AM" on the yellow block with a thick border and an offset shadow.
 
 ## Content rules
 
