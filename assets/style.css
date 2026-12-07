@@ -953,3 +953,12 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .board-label { margin: 2px 4px 0 !important; text-align: right; font: 700 0.62rem/1 var(--mono) !important; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted) !important; }
 @media (prefers-reduced-motion: reduce) { .key:active, .block:active { transform: none; } }
 @media print { .board { display: none; } }
+/* Screen glitch layer and pause key (Dec 7). */
+.scr-main { position: relative; }
+.scr-fx { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; color: inherit; }
+.scr-fxing .scr-big, .scr-fxing .scr-sub, .scr-mono .scr-big, .scr-mono .scr-sub { visibility: hidden; }
+.scr-pause { display: grid; place-items: center; width: 30px; height: 30px; margin: -8px 0; padding: 0; border: 2px solid currentColor; border-radius: 999px; background: none; color: inherit; cursor: pointer; opacity: 0.8; }
+.scr-pause svg { width: 10px; height: 10px; fill: currentColor; }
+.scr-pause .ic-play, .scr-pause[aria-pressed="true"] .ic-pause { display: none; }
+.scr-pause[aria-pressed="true"] .ic-play { display: inline; }
+.scr-pause:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
