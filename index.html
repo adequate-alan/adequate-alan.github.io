@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207n">
+  <link rel="stylesheet" href="assets/style.css?v=20261207o">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -890,6 +890,59 @@
         pillRun = run;
         anim.onfinish = run.stop;
       }
+
+      // Phone dock (Dec 7): one yellow pill that follows the scroll instead of jumping between items. It rests on an
+      // item while you read its part of the page and glides to the next over the last stretch before that section
+      // reaches the spy line (45% down), so it moves at your scrolling speed. Sections without a dock item (Experience,
+      // Skills, Education) keep Work lit. It is driven by your own scroll, like the badge drag, so it also runs under
+      // reduced motion. aria-current stays on the real section's link.
+      (function () {
+        var dock = document.querySelector(".dock"), ul = dock && dock.querySelector("ul");
+        if (!ul) return;
+        var items = Array.prototype.slice.call(ul.querySelectorAll("a"));
+        var secs = items.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+        if (secs.some(function (s) { return !s; })) return;
+        var pill = document.createElement("span");
+        pill.className = "dock-pill"; pill.setAttribute("aria-hidden", "true");
+        ul.insertBefore(pill, ul.firstChild);
+        dock.classList.add("has-pill");
+        var boxes = [], starts = [], ends = [], lit = -1, queued = false;
+        function measure() {
+          if (!ul.getBoundingClientRect().width) { boxes = []; return; }
+          var u = ul.getBoundingClientRect(), vh = window.innerHeight, max = document.documentElement.scrollHeight - vh;
+          boxes = items.map(function (a) { var r = a.getBoundingClientRect(); return { x: r.left - u.left, w: r.width }; });
+          var prev = -Infinity;
+          ends = secs.map(function (s, i) {
+            var y = i === 0 ? 0 : s.getBoundingClientRect().top + window.scrollY - vh * 0.45;
+            y = Math.min(y, max - (secs.length - 1 - i) * 24);  // sections that never reach the line arrive near the bottom
+            prev = Math.max(y, prev + 1); return prev;
+          });
+          starts = ends.map(function (e, i) { return i === 0 ? 0 : Math.max(ends[i - 1], e - vh * 0.35); });
+          paint();
+        }
+        function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+        function paint() {
+          queued = false;
+          if (!boxes.length) return;
+          var y = window.scrollY, p = 0;
+          for (var i = 1; i < ends.length; i++) {
+            if (y >= ends[i]) p = i;
+            else if (y > starts[i]) { p = i - 1 + ease((y - starts[i]) / (ends[i] - starts[i])); break; }
+            else break;
+          }
+          var a = Math.floor(p), b = Math.min(a + 1, boxes.length - 1), t = p - a;
+          var x = boxes[a].x + (boxes[b].x - boxes[a].x) * t, w = boxes[a].w + (boxes[b].w - boxes[a].w) * t;
+          pill.style.transform = "translateX(" + x.toFixed(2) + "px)";
+          pill.style.width = w.toFixed(2) + "px";
+          var on = Math.round(p);
+          if (on !== lit) { items.forEach(function (el, k) { el.classList.toggle("dock-on", k === on); }); lit = on; }
+        }
+        window.addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+        window.addEventListener("resize", measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+        window.addEventListener("load", measure);
+        measure();
+      })();
 
       // Active section indicator.
       var links = Array.prototype.slice.call(document.querySelectorAll(".site-nav a, .mobile-nav a, .dock a"));

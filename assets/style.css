@@ -827,8 +827,14 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
     font: 700 0.72rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); text-decoration: none;
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease; touch-action: manipulation;
   }
-  .dock a:hover { color: var(--text); border-color: var(--line); }
+  @media (hover: hover) { .dock a:hover { color: var(--text); border-color: var(--line); } }
   .dock a[aria-current="true"] { background: var(--yellow); color: var(--ink); border-color: var(--line); }
+  /* With the script, one pill follows the scroll (see index.html) and the links stay clear on top of it. */
+  .dock ul { position: relative; }
+  .dock li { position: relative; z-index: 1; }
+  .dock-pill { position: absolute; left: 0; top: 5px; bottom: 5px; z-index: 0; background: var(--yellow); border: 2px solid var(--line); border-radius: 999px; box-sizing: border-box; pointer-events: none; }
+  .dock.has-pill a, .dock.has-pill a[aria-current="true"] { background: transparent; border-color: transparent; color: var(--text); }
+  .dock.has-pill a.dock-on { color: var(--ink); }
   footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 360px) { .dock a { padding: 0 10px; } }
