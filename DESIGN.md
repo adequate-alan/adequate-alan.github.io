@@ -130,3 +130,4 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
    ```
 
    It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.
+- **Contact board and About headline (Dec 7, from a retro device-style contact page Alan liked, redrawn in this style):** Contact is a device panel: a screen (Orlando time via Intl, status, or location; tap it to cycle three colour skins), pin and clock keys and a vertical fader that pick the screen channel, a round Work key, a decorative speaker grille, big Email and Resume blocks with mono captions, and LinkedIn / GitHub / email / top keys. Keys press down 3px on :active (off under reduced motion). The About heading rings "finance" in pink, boxes "technology" in a tilted green block, and sets small line icons inline. No phone number anywhere; email is the UCF address.
