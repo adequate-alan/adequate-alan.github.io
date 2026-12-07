@@ -64,7 +64,7 @@ A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour 
 - Cards: 14px radius, 3px solid line border, hard offset shadow. Controls: 2px borders, pill buttons.
 - Buttons press by dropping into their shadow (the neo-brutal press).
 - Project screenshots sit under an accent title bar and open in a lightbox.
-- Favicon (pending the UI/UX audit's open PR): a black Archivo 900 "AM" on the yellow block with a thick border and an offset shadow.
+- Favicon: a black Archivo 900 "AM" on the yellow block with a thick border and an offset shadow.
 
 ## Content rules
 
@@ -85,7 +85,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.95 or more, or at the source element's own size.
 - **No bounce, squash, arcs or rubber-banding.** Scroll overscroll stays native.
 - **The theme switch is one crossfade** through View Transitions, never a transition on every element.
-- **Sliding selection** (pending the UI/UX audit's open PRs): on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
+- **Sliding selection**: on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
 - **Precision:** tabular figures for numbers that compare or change; concentric radii (inner = outer − padding); masked edges on sideways scrollers, never on data tables; `text-wrap: balance` on multi-line headings.
 - **Targets:** 44px on touch (visible or an invisible hit margin), unchanged desktop density.
 - **Animate `transform` and `opacity` only**, list transitioned properties explicitly (never `transition: all`), and keep animations interruptible.
@@ -93,7 +93,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 ### Portfolio
 
 - **Lightbox:** the screenshot grows from the clicked card in 240ms `cubic-bezier(.16,1,.3,1)`, the backdrop fades over the same time, the close button settles 60ms later, and it closes back into the card in 170ms `cubic-bezier(.4,0,.2,1)`. Reduced motion: a 160ms fade in and 120ms fade out.
-- **Navigation** (pending the UI/UX audit's open portfolio PR): the nav pill slides like the sliding selection above, and the mobile menu fades.
+- **Navigation**: the nav pill slides like the sliding selection above, and the mobile menu fades.
 - **Press:** the neo-brutal drop into the shadow is the only tactile effect.
 - **Never:** staggered card reveals, scroll-triggered animations, parallax.
 
