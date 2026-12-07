@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207t">
+  <link rel="stylesheet" href="assets/style.css?v=20261207u">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -660,7 +660,7 @@
         var N = 6, G = 2600, SUB = 12;
         var px = [], py = [], qx = [], qy = [], w = []; // positions, previous positions, inverse masses; 0..N rope, N+1 badge centre
         var L = 150, R = 180, seg = 25, reachL = 400, raf = 0, last = 0, settle = 0;
-        var drag = null, moved = false, lastMove = 0, ROPE_C = 0.00004;
+        var drag = null, moved = false, lastMove = 0, ROPE_C = 0.00022; // a soft, springy strap (Alan, Dec 7: his felt too resistant next to the reference)
         // 3D tilt and cast shadow (Dec 7, from the reference): as it swings the card yaws away from its direction of
         // travel and pitches with its vertical speed, and a soft shadow on the wall behind follows it, offset away
         // from a light at the top left. tw/pt are the tilt in degrees, eased toward a target set by the speed.
@@ -671,12 +671,10 @@
           cardEl.style.transform = "rotateY(" + y.toFixed(2) + "deg) rotateX(" + pt.toFixed(2) + "deg)";
           cardEl.style.setProperty("--shade", (0.32 * Math.abs(Math.sin(y * Math.PI / 180))).toFixed(3));
         }
-        var bandMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
-        function calmBand() { return !!(bandMQ && bandMQ.matches); }
         function rope() { return parseFloat(getComputedStyle(wrap).getPropertyValue("--rope")) || 150; }
         function reset() {
           L = rope(); R = badge.offsetHeight * 0.5 || 180; tw = 0; pt = 0;
-          reachL = L + Math.min(260, Math.max(180, window.innerWidth * 0.3));
+          reachL = L + Math.min(380, Math.max(300, window.innerHeight * 0.4));
           // Rest length per link, shortened by its static stretch so the clip settles exactly at L.
           seg = L / N;
           for (var i = 0; i <= N + 1; i++) {
@@ -697,7 +695,7 @@
           px[j] += nx * lam * w[j]; py[j] += ny * lam * w[j];
         }
         function step(h) {
-          var damp = Math.exp(-1.6 * h), i;
+          var damp = Math.exp(-1.15 * h), i;
           for (i = 1; i <= N + 1; i++) {
             var vx = (px[i] - qx[i]) * damp, vy = (py[i] - qy[i]) * damp;
             // Speed limit (about 2,900 px/s): a hard throw stays on screen.
@@ -718,11 +716,11 @@
           }
           // The strap can stretch only so far. Past its reach it gets progressively stiffer (rubber banding): while
           // held, the clip follows the pointer with growing resistance and never more than 120px further; let go
-          // and it is pulled back inside. Under reduced motion it stops at the reach, as before.
+          // and it is pulled back inside. It also stretches under reduced motion (a drag the person starts).
           var dx = px[N], dy = py[N], d = Math.sqrt(dx * dx + dy * dy);
           if (d > reachL) {
             var over = drag ? Math.max(0, Math.sqrt(drag.x * drag.x + drag.y * drag.y) - reachL) : 0;
-            var lim = calmBand() ? reachL : drag ? Math.min(d, reachL + (1 - 1 / (over * 0.55 / 120 + 1)) * 120) : reachL + (d - reachL) * 0.85;
+            var lim = drag ? Math.min(d, reachL + (1 - 1 / (over * 0.8 / 200 + 1)) * 200) : reachL + (d - reachL) * 0.85;
             px[N] *= lim / d; py[N] *= lim / d;
           }
           link(N, N + 1, R, 0, h, false);
