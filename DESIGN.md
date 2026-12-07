@@ -1,0 +1,129 @@
+---
+name: Alan Muniz portfolio
+description: A one-page portfolio for recruiters. Neo-brutalist colour blocks, dark first, plain professional copy.
+colors:
+  ink: "#141414"
+  green: "#5fe0a0"
+  pink: "#ff70ae"
+  yellow: "#ffd23f"
+  blue: "#7ea6ff"
+  dark-bg: "#121212"
+  dark-surface: "#1c1c1c"
+  dark-text: "#f4efe6"
+  dark-line: "#f4efe6"
+  light-bg: "#f3ede1"
+  light-surface: "#fffaf0"
+  light-text: "#141414"
+  light-line: "#141414"
+typography:
+  display:
+    fontFamily: "Archivo, Arial Narrow, Impact, system-ui, sans-serif"
+    fontWeight: 900
+    fontStretch: "75%"
+    textTransform: uppercase
+  subhead:
+    fontFamily: "Archivo"
+    fontWeight: 800
+    fontStretch: "87.5%"
+    textTransform: uppercase
+  body:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontWeight: "400-600"
+  label:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    textTransform: uppercase
+rounded:
+  card: "14px"
+  pill: "999px"
+borders:
+  card: "3px solid {line}"
+  control: "2px solid {line}"
+shadows:
+  offset: "2px to 4px hard offset in {line}; project screenshots 10px in the project accent"
+---
+
+# Design System: Portfolio
+
+The tokens live in `assets/style.css`: the base layer first, then the "Neo theme" override layer appended on Dec 2, 2026, which is what the site shows. This file explains them.
+
+## Overview
+
+A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour blocks, thick borders, hard offset shadows, condensed uppercase headings. **Dark is the signature theme**; light keeps the same blocks on cream. The audience is a nontechnical recruiter who skims: market Alan, not one project.
+
+- **One brutalist mode.** Colour blocks and hard shadows only. Never mix in soft shadows, gradients, glass, alpha borders or a second style.
+- **The blocks mean something.** Yellow marks the current nav item and highlighted words, green the primary action, pink callouts; each project card has its own accent (`pa-green`, `pa-blue`, `pa-yellow`).
+- Explicitly rejected: staggered card reveals, scroll-triggered animation, parallax, buzzwords, exaggerated claims.
+
+## Typography
+
+- Archivo (variable width) for display: 900 at 75% width, uppercase, for section titles; 800 at 87.5% for sub-heads. Inter for body copy. JetBrains Mono for small uppercase labels. Fonts are final unless Alan asks.
+- Headings use `text-wrap: balance`, body copy `text-wrap: pretty`.
+
+## Shapes and components
+
+- Cards: 14px radius, 3px solid line border, hard offset shadow. Controls: 2px borders, pill buttons.
+- Buttons press by dropping into their shadow (the neo-brutal press).
+- Project screenshots sit under an accent title bar and open in a lightbox.
+- Favicon: a black Archivo 900 "AM" on the yellow block with a thick border and an offset shadow.
+
+## Content rules
+
+- Tone: professional, understated, short descriptions, no buzzwords or exaggerated claims; state project subjects plainly (fantasy football, League of Legends).
+- Spell "Resume" without accents. Public email is the UCF address; no phone number anywhere on the site.
+- Never invent metrics. Figures on the site must match the résumé and the repos.
+- Project order: Adequate, Draft Assistant, Financial Analytics while Financial Analytics is in progress; once it is complete, Financial Analytics moves first.
+- Bump the `style.css?v=` query whenever CSS changes (Pages caches for 10 minutes).
+
+## Motion and interaction standard
+
+From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequate, Draft Assistant and the portfolio; the site block after them overrides where it says so.
+
+- **Frequency decides motion.** Actions done many times a session (sort, filter, select, edit, drag, lock) change state instantly. Only arriving surfaces move, and only rare actions (theme, lightbox) may take more than 140ms.
+- **No artificial delay.** Nothing waits before it responds: no anticipation wind-ups, no stagger on data, no delay on a primary result. A secondary element may finish after the primary one (at most 60ms).
+- **Arrive with a strong ease-out, leave faster with an ease-in.** Arrival `cubic-bezier(.16,1,.3,1)`; exit `cubic-bezier(.4,0,1,1)` at about 70% of the arrival; on-screen moves and crossfades `cubic-bezier(.4,0,.2,1)`.
+- **Durations:** hover 100ms, selection 140ms, menus and popovers at most 140ms in and 90ms out, panels at most 220ms in and 160ms out, theme 200ms. Never over 250ms for anything opened repeatedly.
+- **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.95 or more, or at the source element's own size.
+- **No bounce, squash, arcs or rubber-banding.** Scroll overscroll stays native.
+- **The theme switch is one crossfade** through View Transitions, never a transition on every element.
+- **Sliding selection**: on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
+- **Precision:** tabular figures for numbers that compare or change; concentric radii (inner = outer − padding); masked edges on sideways scrollers, never on data tables; `text-wrap: balance` on multi-line headings.
+- **Targets:** 44px on touch (visible or an invisible hit margin), unchanged desktop density.
+- **Animate `transform` and `opacity` only**, list transitioned properties explicitly (never `transition: all`), and keep animations interruptible.
+
+### Portfolio
+
+- **Lightbox:** the screenshot grows from the clicked card in 240ms `cubic-bezier(.16,1,.3,1)`, the backdrop fades over the same time, the close button settles 60ms later, and it closes back into the card in 170ms `cubic-bezier(.4,0,.2,1)`. Reduced motion: a 160ms fade in and 120ms fade out.
+- **Navigation**: the nav pill slides like the sliding selection above, and the mobile menu fades.
+- **Press:** the neo-brutal drop into the shadow is the only tactile effect.
+- **Never:** staggered card reveals, scroll-triggered animations, parallax.
+
+## UI checklist exceptions
+
+Rules in the pinned Vercel guidelines that this site deliberately does not follow. `/ui-lint` drops findings these cover.
+
+- **Title Case for headings and buttons:** not followed. Section titles are uppercase display type; buttons and body copy use sentence case.
+- **Page rubber-band suppression (`overscroll-behavior: none` on `<html>`):** not followed; page overscroll stays native (motion standard). `overscroll-behavior: contain` inside drawers, sheets and modals is followed.
+- **Key handlers on interactive elements:** native `<button>`, `<a>` and form controls already have them; the rule applies to custom controls only.
+- **Second person, avoid first person:** not followed. The page speaks as Alan ("Let's talk.").
+- **Design-system rules from other brands** (no all-caps headlines, no pill buttons): not followed; they describe those brands, and both are part of this site's identity.
+
+## Design workflow
+
+Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read only at its own step, so nothing loads globally.
+
+1. **Direction.** This file is the brief. For a new kind of problem, read one or two matching sections of a relevant system in [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) (from a clone; never copy a file into this repo), decide, and record the rule here with a date. Borrow principles, never another product's look.
+2. **Visual reference.** When Alan sends a screenshot of something he likes, write down five things before coding: its **text**; its **type** (size and weight relationships, line height, tracking, display vs body contrast); its **spacing** (gaps, padding, gutters, rhythm between blocks); its **components** (size, radius, fill vs outline, borders, shadows, icons, hover and press); and its **colour logic** (background, surfaces, accent, text tiers, borders). Map each to an existing token, and name any new token it would need before adding one.
+3. **Standards.** This file for the look; `CLAUDE.md` for product rules that must not be undone.
+4. **Implement.** Use the tokens and the motion standard below. Preserve every feature, calculation, figure, data source and image.
+5. **Review.** Run `/ui-lint <changed files>` (the pinned Vercel Web Interface Guidelines, `.claude/skills/ui-lint`) and drop findings the exceptions below cover.
+6. **Verify.** Serve the folder locally, then capture the changed pages before and after at 1440, 1024, 768, 390 and 375 wide in both themes and attach the pairs to the PR. Check no sideways scroll at 375, names wrap between words, touch targets of at least 44px on coarse pointers, visible focus, and contrast. A change that adds or alters motion also gets the 4× CPU timing and reduced-motion check. Re-run only what failed while fixing, and reuse a result when no file changed.
+
+   Before/after command (no new dependencies; uses the Playwright already installed):
+
+   ```bash
+   git worktree add /tmp/before origin/main
+   node tools/visual-check.mjs --before /tmp/before --after . --pages /,/privacy.html
+   git worktree remove /tmp/before
+   ```
+
+   It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.
