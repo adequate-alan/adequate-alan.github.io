@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207s">
+  <link rel="stylesheet" href="assets/style.css?v=20261207t">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -140,7 +140,6 @@
         <!-- Lanyard badge (Dec 7): hangs from the header; drag it to swing, click or press Enter to flip.
              Decorative copy of the hero facts, so the card faces are hidden from screen readers. -->
         <div class="lanyard" id="lanyard">
-          <span class="badge-cast" aria-hidden="true"></span>
           <svg class="strap-svg" aria-hidden="true" width="1" height="1" overflow="visible">
             <path class="strap-edge" id="strap-path" d="M0 0 L0 150"/>
             <path class="strap-fill" d="M0 0 L0 150"/>
@@ -661,10 +660,10 @@
         var px = [], py = [], qx = [], qy = [], w = []; // positions, previous positions, inverse masses; 0..N rope, N+1 badge centre
         var L = 150, R = 180, seg = 25, reachL = 400, raf = 0, last = 0, settle = 0;
         var drag = null, moved = false, lastMove = 0, ROPE_C = 0.00004;
-        // 3D tilt and cast shadow (Dec 7, from the reference): as it swings the card yaws away from its direction of
-        // travel and pitches with its vertical speed, and a soft shadow on the wall behind follows it, offset away
-        // from a light at the top left. tw/pt are the tilt in degrees, eased toward a target set by the speed.
-        var cardEl = badge.querySelector(".badge-card"), cast = wrap.querySelector(".badge-cast");
+        // 3D tilt (Dec 7, from the reference): as it swings the card yaws away from its direction of travel and
+        // pitches with its vertical speed. tw/pt are the tilt in degrees, eased toward a target set by the speed.
+        // (A wall shadow was tried and removed on Alan's call.)
+        var cardEl = badge.querySelector(".badge-card");
         var tw = 0, pt = 0, fyNow = 0, lastH = 1 / 720;
         function paintCard() {
           var y = fyNow + tw;
@@ -684,7 +683,7 @@
             py[i] = qy[i] = i <= N ? seg * i : L + R;
             w[i] = i === 0 ? 0 : i <= N - 1 ? 1 / 0.15 : i === N ? 1 / 0.25 : 1;
           }
-          placeCast(); render();
+          render();
         }
         function rest(i) { return Math.max(1, seg - 1.12 * G * ROPE_C); } // minus the static stretch from the badge's weight
         // XPBD distance constraint between i and j. tensionOnly: a strap can go slack but not compress.
@@ -752,21 +751,6 @@
           if (Math.abs(tw) < 0.05 && !twT) tw = 0;
           if (Math.abs(pt) < 0.05 && !ptT) pt = 0;
           paintCard();
-          if (cast) {
-            // The further the card swings out and the more it tilts, the further its shadow falls from it.
-            var lift = Math.min(1, Math.sqrt(vx * vx + vy * vy) / 2400);
-            var sx = 26 + px[N + 1] * 0.08 + lift * 22, sy = 36 + lift * 30;
-            var sk = Math.cos(tw * Math.PI / 180) * Math.cos(pt * Math.PI / 180);
-            cast.style.transform = "translate(" + (px[N] + sx).toFixed(1) + "px," + (py[N] - L + sy).toFixed(1) + "px) rotate(" + (-ang).toFixed(2) + "deg) scale(" + Math.abs(Math.cos((fyNow + tw) * Math.PI / 180)).toFixed(3) + "," + sk.toFixed(3) + ")";
-            cast.style.opacity = (1 - lift * 0.35).toFixed(2);
-          }
-        }
-        function placeCast() {
-          if (!cast) return;
-          var top = badge.offsetTop + cardEl.offsetTop;
-          cast.style.left = badge.offsetLeft + "px"; cast.style.top = top + "px";
-          cast.style.width = cardEl.offsetWidth + "px"; cast.style.height = cardEl.offsetHeight + "px";
-          cast.style.transformOrigin = "50% " + (-cardEl.offsetTop) + "px";
         }
         function energy() {
           var e = 0;
@@ -828,7 +812,6 @@
           var done = Math.abs(ft - fy) < 0.2 && Math.abs(fv) < 0.5;
           if (done) fy = ft;
           fyNow = fy; paintCard();
-          if (cast && !raf) render(); // keep the shadow narrowing with the turn when the swing is at rest
           if (!done) fraf = requestAnimationFrame(flipTick); else flast = 0;
         }
         function flip(dir) {
