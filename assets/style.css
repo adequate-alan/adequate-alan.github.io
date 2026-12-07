@@ -1006,3 +1006,18 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .bt-pill { transition: none; } }
 .bt .bar-row { grid-template-columns: 116px 1fr 44px; }
 @media (max-width: 520px) { .bt .bar-row { grid-template-columns: 112px 1fr 40px; gap: 8px; white-space: nowrap; } }
+
+/* Dec 7: project preview loops */
+.shot-wrap { position: relative; min-width: 0; }
+.shot-wrap > .shot { width: 100%; }
+.shot-img .shot-vid { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left;
+  opacity: 0; transition: opacity 0.2s ease; background: transparent; pointer-events: none; }
+.shot-wrap.vid-on .shot-vid { opacity: 1; }
+.vid-toggle { position: absolute; top: 6px; right: 8px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--paper, #f4efe6); color: var(--ink); cursor: pointer; }
+.vid-toggle svg { width: 11px; height: 11px; fill: currentColor; }
+.vid-toggle .ic-pause { display: none; }
+.vid-toggle[aria-pressed="true"] .ic-pause { display: block; }
+.vid-toggle[aria-pressed="true"] .ic-play { display: none; }
+.vid-toggle:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .shot-img .shot-vid { transition: opacity 0.12s linear; } }

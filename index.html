@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207z">
+  <link rel="stylesheet" href="assets/style.css?v=20261207za">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -219,14 +219,18 @@
              1. Financial Analytics  2. Adequate  3. Draft Assistant -->
 
         <article class="project pa-green" aria-labelledby="p-adequate">
-          <button class="shot" type="button" data-full="adequate" aria-label="Enlarge the Adequate screenshot">
-            <span class="shot-bar">adequate-alan.github.io/adequate</span>
-            <span class="shot-img">
-              <img class="img-light" src="assets/img/adequate-light.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
-              <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="">
-            </span>
-            <span class="shot-hint" aria-hidden="true">Enlarge</span>
-          </button>
+          <div class="shot-wrap">
+            <button class="shot" type="button" data-full="adequate" aria-label="Enlarge the Adequate screenshot">
+              <span class="shot-bar">adequate-alan.github.io/adequate</span>
+              <span class="shot-img">
+                <img class="img-light" src="assets/img/adequate-light.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
+                <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="">
+                <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/adequate-"></video>
+              </span>
+              <span class="shot-hint" aria-hidden="true">Enlarge</span>
+            </button>
+            <button class="vid-toggle" type="button" aria-pressed="false" aria-label="Play a short preview of Adequate" hidden><svg aria-hidden="true" viewBox="0 0 12 12"><path class="ic-play" d="M3 2l7 4-7 4z"/><path class="ic-pause" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
+          </div>
           <div>
             <p class="p-meta"><span class="state">Live</span></p>
             <h3 id="p-adequate">Adequate</h3>
@@ -275,14 +279,18 @@
         </article>
 
         <article class="project pa-blue" aria-labelledby="p-draft">
-          <button class="shot" type="button" data-full="draft" aria-label="Enlarge the Draft Assistant screenshot">
-            <span class="shot-bar">adequate-alan.github.io/lol-drafting</span>
-            <span class="shot-img">
-              <img class="img-light" src="assets/img/draft-light.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
-              <img class="img-dark" src="assets/img/draft-dark.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="">
-            </span>
-            <span class="shot-hint" aria-hidden="true">Enlarge</span>
-          </button>
+          <div class="shot-wrap">
+            <button class="shot" type="button" data-full="draft" aria-label="Enlarge the Draft Assistant screenshot">
+              <span class="shot-bar">adequate-alan.github.io/lol-drafting</span>
+              <span class="shot-img">
+                <img class="img-light" src="assets/img/draft-light.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
+                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261207" width="1920" height="1200" loading="lazy" alt="">
+                <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/draft-"></video>
+              </span>
+              <span class="shot-hint" aria-hidden="true">Enlarge</span>
+            </button>
+            <button class="vid-toggle" type="button" aria-pressed="false" aria-label="Play a short preview of Draft Assistant" hidden><svg aria-hidden="true" viewBox="0 0 12 12"><path class="ic-play" d="M3 2l7 4-7 4z"/><path class="ic-pause" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
+          </div>
           <div>
             <p class="p-meta"><span class="state">Live</span></p>
             <h3 id="p-draft">Draft Assistant</h3>
@@ -1102,7 +1110,7 @@
         function setCh(n, user) { if (user) restart(); if (n !== ch || busy) go(n); }
         // Auto cycle while visible and not paused.
         function tick() { timer = 0; if (!paused && inView && !busy) go(ORDER[(ORDER.indexOf(ch) + 1) % ORDER.length]); restart(); }
-        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 3800); }
+        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 2400); }
         fader.addEventListener("input", function () { setCh(+fader.value, true); });
         Array.prototype.forEach.call(document.querySelectorAll(".board [data-ch]"), function (b) { b.addEventListener("click", function () { setCh(+b.getAttribute("data-ch"), true); }); });
         main.addEventListener("click", function () {
@@ -1241,6 +1249,36 @@
           var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { grow(); io.disconnect(); } }, { threshold: 0.6 });
           io.observe(rows);
         }
+      })();
+
+      /* Project preview loops (Dec 7): a muted 11-16 s screen recording of each app plays in its browser frame.
+         Desktop: while the pointer is over the frame. Touch: while the frame is mostly in view. Reduce Motion: never
+         on its own; the play button starts it. The play/pause button always works and keeps its choice. */
+      (function () {
+        var reduce = matchMedia("(prefers-reduced-motion: reduce)"), hover = matchMedia("(hover: hover) and (pointer: fine)");
+        function theme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+        document.querySelectorAll(".shot-wrap").forEach(function (w) {
+          var v = w.querySelector(".shot-vid"), btn = w.querySelector(".vid-toggle"), label = btn.getAttribute("aria-label");
+          if (!v || !v.canPlayType || !v.canPlayType('video/webm; codecs="vp9"')) return;
+          btn.hidden = false;
+          var chosen = null, inView = false, over = false;   // chosen: true / false once the button was used
+          function load() { var want = v.dataset.src + theme() + ".webm"; if (v.getAttribute("src") !== want) { v.setAttribute("src", want); } }
+          function want() { if (chosen !== null) return chosen; if (reduce.matches) return false; return hover.matches ? over : inView; }
+          function sync() {
+            if (want()) { load(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); w.classList.add("vid-on"); }
+            else { v.pause(); w.classList.remove("vid-on"); }
+            var on = w.classList.contains("vid-on");
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            btn.setAttribute("aria-label", (on ? "Pause" : "Play") + label.replace(/^Play/, ""));
+          }
+          w.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { over = true; sync(); } });
+          w.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { over = false; sync(); } });
+          btn.addEventListener("click", function () { chosen = !w.classList.contains("vid-on"); sync(); });
+          if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].intersectionRatio >= 0.6; sync(); }, { threshold: [0, 0.6, 1] }).observe(w);
+          new MutationObserver(function () { if (v.getAttribute("src")) { var t = v.currentTime, playing = !v.paused; v.setAttribute("src", v.dataset.src + theme() + ".webm"); v.currentTime = t; if (playing) v.play().catch(function () {}); } })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+          reduce.addEventListener && reduce.addEventListener("change", sync);
+        });
       })();
   </script>
 </body>
