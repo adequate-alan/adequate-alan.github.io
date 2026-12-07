@@ -785,7 +785,8 @@
         badge.addEventListener("pointercancel", release);
         // Flip like a real card: a tap gives it a spin about its long axis (direction from which half you tap),
         // a rotational spring, damped so it settles with only a hint of overshoot. The swing is left alone.
-        // The face away from the light darkens as it turns. Reduced motion: it turns at once.
+        // The face away from the light darkens as it turns. Like the drag, it is the user's own action, so it also turns
+        // under reduced motion (Alan's iPhone has Reduce Motion on and he wants the 3D turn, Dec 7).
         var card = badge.querySelector(".badge-card"), fy = 0, fv = 0, ft = 0, fraf = 0, flast = 0;
         function flipTick(now) {
           fraf = 0;
@@ -800,7 +801,6 @@
         function flip(dir) {
           ft += 180 * dir;
           badge.setAttribute("aria-pressed", Math.round(ft / 180) % 2 ? "true" : "false");
-          if (calm()) { fy = ft; fv = 0; card.style.transform = "rotateY(" + fy + "deg)"; return; }
           fv += 120 * dir; // the flick itself
           if (!fraf) { flast = 0; fraf = requestAnimationFrame(flipTick); }
         }
