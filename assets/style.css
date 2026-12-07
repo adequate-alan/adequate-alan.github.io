@@ -562,6 +562,11 @@ footer a { color: var(--muted); }
 .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
 .btn-primary, .btn-primary:hover { background: var(--green); color: var(--ink); border-color: var(--line); }
 .btn-sm { height: 38px; padding: 0 14px; font-size: 0.74rem; }
+/* One filled button per screen (Dec 7): Resume stays the only green pill; Live demo is an outline pill that fills
+   with its project's accent on hover, so the recruiter's main action is never competing with three others. */
+.btn-demo:hover { background: var(--pa, var(--green)); color: var(--ink); }
+/* Results use tabular figures so numbers sit level and keep their width (Dec 7). */
+.proof-num, .num { font-variant-numeric: tabular-nums; }
 .site-header .btn { box-shadow: 2px 2px 0 var(--line); }
 .text-link { font-weight: 600; }
 .social a { border: 2px solid transparent; border-radius: 999px; color: var(--text-2); }
