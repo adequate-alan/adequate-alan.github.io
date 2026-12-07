@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207w">
+  <link rel="stylesheet" href="assets/style.css?v=20261207x">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -455,10 +455,11 @@
         <p>I'm open to full-time roles in finance, analytics and financial systems, remote or in the Orlando area.</p>
         <div class="board" id="board">
           <div class="board-screen" data-skin="0">
-            <span class="scr-top" aria-hidden="true"><span class="scr-batt"></span><span class="scr-sig"><i></i><i></i><i></i><i></i></span></span>
+            <span class="scr-top"><span class="scr-batt" aria-hidden="true"></span><button type="button" class="scr-pause" id="scr-pause" aria-pressed="false" aria-label="Pause the screen"><svg aria-hidden="true" viewBox="0 0 12 12"><path class="ic-pause" d="M3 2h2v8H3zM7 2h2v8H7z"/><path class="ic-play" d="M3 2l7 4-7 4z"/></svg></button><span class="scr-sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
             <button type="button" class="scr-main" id="scr-main" aria-label="Change the screen colour">
               <span class="scr-big" id="scr-big">Orlando, FL</span>
               <span class="scr-sub" id="scr-sub">Eastern time</span>
+              <canvas class="scr-fx" id="scr-fx" aria-hidden="true"></canvas>
             </button>
             <span class="scr-foot" aria-hidden="true"><span id="scr-clock">--.--.-- --:-- --</span><span>AM-01</span></span>
           </div>
@@ -469,8 +470,8 @@
             <span class="grille" aria-hidden="true"></span>
           </div>
           <div class="board-mid">
-            <label class="fader"><span class="sr-only">Screen channel: time, status or location</span>
-              <input type="range" id="board-fader" min="0" max="2" step="1" value="1">
+            <label class="fader"><span class="sr-only">Screen channel: time, status, location or monogram</span>
+              <input type="range" id="board-fader" min="0" max="3" step="1" value="1">
             </label>
             <div class="board-blocks">
               <a class="block" href="mailto:al085086@ucf.edu">Email</a>
@@ -976,29 +977,126 @@
       }
 
       // Contact board (Dec 7, inspired by a retro device contact page Alan liked): the screen shows Orlando time,
-      // status or location; the fader, the pin and the clock keys pick the channel; tapping the screen changes its
-      // colours. Nothing moves on its own except the clock text.
+      // status, location or a dotted AM monogram. The fader, the pin and the clock keys pick the channel; tapping the
+      // screen changes its colours. Channel changes play a short screen glitch (Alan liked the reference's): the old
+      // frame slips in offset slices, breaks into chunky pixels, the new frame resolves out of the pixels and its slices
+      // settle (about 0.6s, canvas only). While the board is on screen it cycles every few seconds; the pause key stops
+      // it (WCAG 2.2.2). Like the typewriter, it runs with Reduce Motion on (Alan's phone), and the pause key is there.
       (function () {
         var big = document.getElementById("scr-big"), sub = document.getElementById("scr-sub"), clock = document.getElementById("scr-clock");
-        var fader = document.getElementById("board-fader"), main = document.getElementById("scr-main");
-        if (!big || !fader) return;
-        var screen = main.parentNode, ch = 1;
+        var fader = document.getElementById("board-fader"), main = document.getElementById("scr-main"), fx = document.getElementById("scr-fx");
+        var pauseBtn = document.getElementById("scr-pause");
+        if (!big || !fader || !fx || !fx.getContext) return;
+        var screen = main.parentNode, ch = 1, busy = 0, paused = false, inView = false, timer = 0, ORDER = [1, 0, 2, 3];
+        var ctx = fx.getContext("2d");
         function parts() {
           var f = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "2-digit", day: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true });
           var o = {}; f.formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; }); return o;
         }
-        function paint() {
+        function words(n) {
+          var o = parts();
+          if (n === 0) return [(+o.hour) + ":" + o.minute + " " + o.dayPeriod, "In Orlando right now"];
+          if (n === 1) return ["Open to work", "Finance · Analytics · Fin systems"];
+          if (n === 2) return ["Orlando, FL", "Remote or Orlando area"];
+          return ["AM", "Alan Muniz"];
+        }
+        function paintText() {
           var o = parts();
           clock.textContent = o.month + "." + o.day + "." + o.year + " " + o.hour + ":" + o.minute + " " + o.dayPeriod;
-          if (ch === 0) { big.textContent = (+o.hour) + ":" + o.minute + " " + o.dayPeriod; sub.textContent = "In Orlando right now"; }
-          else if (ch === 1) { big.textContent = "Open to work"; sub.textContent = "Finance \u00b7 Analytics \u00b7 Fin systems"; }
-          else { big.textContent = "Orlando, FL"; sub.textContent = "Remote or Orlando area"; }
+          var w = words(ch); big.textContent = w[0]; sub.textContent = w[1];
+          screen.classList.toggle("scr-mono", ch === 3);
         }
-        function setCh(n) { ch = n; fader.value = String(n); paint(); }
-        fader.addEventListener("input", function () { setCh(+fader.value); });
-        Array.prototype.forEach.call(document.querySelectorAll(".board [data-ch]"), function (b) { b.addEventListener("click", function () { setCh(+b.getAttribute("data-ch")); }); });
-        main.addEventListener("click", function () { screen.setAttribute("data-skin", String((+screen.getAttribute("data-skin") + 1) % 3)); });
-        paint(); setInterval(paint, 15000);
+        // Canvas drawing --------------------------------------------------------------------------------------
+        var W = 0, H = 0, dpr = 1, srcA = document.createElement("canvas"), srcB = document.createElement("canvas"), tiny = document.createElement("canvas");
+        function size() {
+          var r = main.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+          W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+          [fx, srcA, srcB].forEach(function (c) { c.width = W * dpr; c.height = H * dpr; });
+          fx.style.width = W + "px"; fx.style.height = H + "px";
+        }
+        function ink() { return getComputedStyle(screen).color; }
+        // One frame of a channel, drawn as the DOM shows it (big word + small caption); the monogram is a halftone.
+        function render(c, n) {
+          var g = c.getContext("2d"), w = words(n), bs = getComputedStyle(big), ss = getComputedStyle(sub);
+          g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+          g.fillStyle = ink(); g.textAlign = "center"; g.textBaseline = "middle";
+          if (n === 3) { halftone(g, "AM"); return; }
+          var fsz = parseFloat(bs.fontSize);
+          g.font = "900 " + fsz + "px " + bs.fontFamily; try { g.fontStretch = "condensed"; } catch (e) {}
+          g.fillText(w[0].toUpperCase(), W / 2, H / 2 - parseFloat(ss.fontSize) * 0.9);
+          g.font = "700 " + ss.fontSize + " " + ss.fontFamily; try { g.fontStretch = "normal"; g.letterSpacing = "0.12em"; } catch (e) {}
+          g.fillText(w[1].toUpperCase(), W / 2, H / 2 + fsz * 0.55);
+          try { g.letterSpacing = "0px"; } catch (e) {}
+        }
+        function halftone(g, txt) {
+          var t = document.createElement("canvas"); t.width = W; t.height = H;
+          var tg = t.getContext("2d"), fsz = Math.min(H * 0.92, W * 0.42);
+          tg.fillStyle = "#000"; tg.textAlign = "center"; tg.textBaseline = "middle";
+          tg.font = "900 " + fsz + "px " + getComputedStyle(big).fontFamily; try { tg.fontStretch = "condensed"; } catch (e) {}
+          tg.fillText(txt, W / 2, H / 2 + fsz * 0.04);
+          var d = tg.getImageData(0, 0, W, H).data, step = 6;
+          for (var y = step / 2; y < H; y += step) for (var x = step / 2; x < W; x += step) {
+            var a = d[((y | 0) * W + (x | 0)) * 4 + 3] / 255;
+            if (a > 0.1) { g.beginPath(); g.arc(x, y, step * 0.42 * (0.55 + 0.45 * a), 0, 6.283); g.fill(); }
+          }
+        }
+        function slices(src, amp, seed) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height);
+          var y = 0, r = seed;
+          while (y < fx.height) {
+            r = (r * 9301 + 49297) % 233280; var h = (6 + (r / 233280) * 26) * dpr;
+            r = (r * 9301 + 49297) % 233280; var dx = ((r / 233280) - 0.5) * 2 * amp * dpr * (r % 3 ? 1 : 0.2);
+            ctx.drawImage(src, 0, y, src.width, h, dx, y, src.width, h); y += h;
+          }
+        }
+        function pixels(src, block) {
+          var bw = Math.max(1, Math.round(src.width / (block * dpr))), bh = Math.max(1, Math.round(src.height / (block * dpr)));
+          tiny.width = bw; tiny.height = bh; var tg = tiny.getContext("2d");
+          tg.clearRect(0, 0, bw, bh); tg.drawImage(src, 0, 0, bw, bh);
+          ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height);
+          ctx.imageSmoothingEnabled = false; ctx.drawImage(tiny, 0, 0, bw, bh, 0, 0, fx.width, fx.height);
+        }
+        // The switch: 4 phases over ~600ms.
+        function go(next) {
+          if (next === ch && !busy) return;
+          size(); render(srcA, ch); render(srcB, next);
+          var t0 = performance.now(), seed = (Math.random() * 233280) | 0, id = ++busy;
+          screen.classList.add("scr-fxing"); fx.style.opacity = "1";
+          ch = next; fader.value = String(next);
+          (function frame(now) {
+            if (id !== busy) return;
+            var t = now - t0;
+            if (t < 150) slices(srcA, 4 + (t / 150) * 26, seed + ((t / 50) | 0));
+            else if (t < 300) pixels(srcA, 3 + ((t - 150) / 150) * 13);
+            else if (t < 450) pixels(srcB, 16 - ((t - 300) / 150) * 13);
+            else if (t < 600) slices(srcB, 30 * (1 - (t - 450) / 150), seed + 7 + ((t / 50) | 0));
+            else {
+              busy = 0; paintText(); screen.classList.remove("scr-fxing");
+              if (ch === 3) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height); ctx.drawImage(srcB, 0, 0); }
+              else fx.style.opacity = "0";
+              return;
+            }
+            requestAnimationFrame(frame);
+          })(t0);
+        }
+        function setCh(n, user) { if (user) restart(); if (n !== ch || busy) go(n); }
+        // Auto cycle while visible and not paused.
+        function tick() { timer = 0; if (!paused && inView && !busy) go(ORDER[(ORDER.indexOf(ch) + 1) % ORDER.length]); restart(); }
+        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 3800); }
+        fader.addEventListener("input", function () { setCh(+fader.value, true); });
+        Array.prototype.forEach.call(document.querySelectorAll(".board [data-ch]"), function (b) { b.addEventListener("click", function () { setCh(+b.getAttribute("data-ch"), true); }); });
+        main.addEventListener("click", function () {
+          screen.setAttribute("data-skin", String((+screen.getAttribute("data-skin") + 1) % 3));
+          if (ch === 3) setTimeout(function () { if (ch === 3 && !busy) { size(); render(srcB, 3); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height); ctx.drawImage(srcB, 0, 0); } }, 240); // after the colour transition
+          restart();
+        });
+        pauseBtn.addEventListener("click", function () {
+          paused = !paused; pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+          pauseBtn.setAttribute("aria-label", paused ? "Play the screen" : "Pause the screen"); restart();
+        });
+        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; restart(); }, { threshold: 0.4 }).observe(screen);
+        window.addEventListener("resize", function () { if (ch === 3 && !busy) { size(); render(srcB, 3); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height); ctx.drawImage(srcB, 0, 0); } });
+        paintText(); setInterval(function () { if (!busy) paintText(); }, 15000);
       })();
 
       // Phone dock (Dec 7): one yellow pill that follows the scroll instead of jumping between items. It rests on an
