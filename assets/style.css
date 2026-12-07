@@ -1051,3 +1051,10 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 520px) {
   .kicker .name, .kicker .loc { display: none; }   /* the badge right above already shows the name and Orlando */
 }
+
+/* Dec 7 (Alan): Orlando moves out of the About headline into a small location label above it. */
+.about-loc { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px;
+  font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+.about-loc svg { width: 14px; height: 14px; }
+.about-body p.about-loc { font-size: 0.74rem; line-height: 1; color: var(--text-2); }
+.about-lead .nw { white-space: nowrap; }
