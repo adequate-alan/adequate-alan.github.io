@@ -653,3 +653,12 @@ footer a { color: var(--muted); }
 .privacy-page p { max-width: 62ch; margin-bottom: 14px; line-height: 1.6; }
 .privacy-page .privacy-updated { color: var(--muted); font-size: 0.88rem; }
 footer a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Phones (UI/UX audit, Dec 7): at 100% width the enlarged screenshot was no bigger than its card (~360px), so Enlarge
+   did nothing. On small screens it opens at 1000px wide and pans sideways inside the dimmed lightbox; the close button
+   stays pinned in view. Desktop is unchanged. */
+@media (max-width: 700px) {
+  .lightbox { overscroll-behavior: contain; }
+  .lightbox img { width: 1000px; max-width: none; }
+  .lightbox form { left: 0; }
+}
