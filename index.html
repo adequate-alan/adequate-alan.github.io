@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207x">
+  <link rel="stylesheet" href="assets/style.css?v=20261207z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -137,7 +137,7 @@
           </div>
           <dl class="facts">
             <div><dt>3+</dt><dd>Years of finance<br>experience</dd></div>
-            <div><dt>2</dt><dd>Live<br>applications</dd></div>
+            <div><dt>2</dt><dd>Live<br>web apps</dd></div>
             <div><dt>UCF</dt><dd>Finance, CS minor<br>Class of 2026</dd></div>
           </dl>
         </div>
@@ -168,7 +168,7 @@
                 <span class="badge-list">
                   <span>Finance, CS minor</span>
                   <span>3+ years in finance</span>
-                  <span>2 live applications</span>
+                  <span>2 live web apps</span>
                 </span>
                 <span class="badge-mail">al085086@ucf.edu</span>
               </span>
@@ -236,22 +236,36 @@
               <li><span class="num">2,108</span><span>cases in an out-of-sample backtest</span></li>
               <li><span class="num">5</span><span>external data sources combined and refreshed on a schedule</span></li>
             </ul>
-            <div class="chart in-project">
-              <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.86">
-                <span>Baseline</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.86</span>
+            <div class="chart in-project bt" id="bt">
+              <div class="bt-head">
+                <p class="bt-q">Average forecast error, model vs. season average</p>
+                <div class="bt-chips" role="group" aria-label="Split the backtest results">
+                  <span class="bt-pill" aria-hidden="true"></span>
+                  <button type="button" aria-pressed="true" data-split="all">All</button>
+                  <button type="button" aria-pressed="false" data-split="pos">By position</button>
+                  <button type="button" aria-pressed="false" data-split="week">By week</button>
+                </div>
               </div>
-              <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.24">
-                <span>Adequate</span><span class="bar"><i style="width:83.9%"></i></span><span class="num">3.24</span>
+              <div class="bt-rows" id="bt-rows" aria-live="polite">
+                <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.86">
+                  <span>Season average</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.86</span>
+                </div>
+                <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.24">
+                  <span>Adequate</span><span class="bar"><i style="width:83.9%"></i></span><span class="num">3.24</span>
+                </div>
               </div>
-              <p class="chart-note">Average forecast error (mean absolute error) · Lower is better</p>
+              <p class="chart-note">Mean absolute error in fantasy points per game, 2024&ndash;25 seasons, 2,108 cases &middot; Lower is better</p>
             </div>
             <ul class="points">
-              <li>A statistical forecasting model, backtested without look-ahead data. It also ranks players more accurately: rank correlation rose from 0.50 to 0.57.</li>
+              <li>A statistical forecasting model, backtested without look-ahead data. It also ranks players better: rank correlation rose from 0.50 to 0.57.</li>
               <li>A valuation engine that reprices assets under different rule sets and compares them with two external market-price sources.</li>
               <li>An automated pipeline that pulls from several APIs, with validation tests before every deployment.</li>
             </ul>
-            <p class="tools">Python · pandas · NumPy · JavaScript · GitHub Actions · REST APIs</p>
-            <p class="domain">Data: NFL player statistics and fantasy-football market prices.</p>
+            <details class="built">
+              <summary>How it&rsquo;s built</summary>
+              <p class="tools">Python · pandas · NumPy · JavaScript · GitHub Actions · REST APIs</p>
+              <p class="domain">Data: NFL player statistics and fantasy-football market prices.</p>
+            </details>
             <div class="p-links">
               <a class="btn btn-sm btn-demo" href="https://adequate-alan.github.io/adequate/" rel="noopener">Live demo <span class="arrow" aria-hidden="true">&rarr;</span></a>
               <a class="text-link" href="https://github.com/adequate-alan/adequate" rel="noopener">Code <span class="arrow" aria-hidden="true">&rarr;</span></a>
@@ -276,15 +290,18 @@
             <ul class="results" aria-label="Key figures">
               <li><span class="num">9-sheet</span><span>Excel workbook migrated to a web app</span></li>
               <li><span class="num">6,792</span><span>matchup records in the dataset</span></li>
-              <li><span class="num">934</span><span>automated test cases</span></li>
+              <li><span class="num">940</span><span>automated test cases</span></li>
             </ul>
             <ul class="points">
               <li>Moved an Excel analysis workbook into a web application with schema-validated data, documenting each data decision.</li>
               <li>ETL scripts for three external sources, refreshed daily on a schedule.</li>
               <li>A recommendation engine that ranks options by synergy, composition needs and head-to-head results.</li>
             </ul>
-            <p class="tools">TypeScript · React / Next.js · Zod · Vitest · GitHub Actions</p>
-            <p class="domain">Data: professional League of Legends match results.</p>
+            <details class="built">
+              <summary>How it&rsquo;s built</summary>
+              <p class="tools">TypeScript · React / Next.js · Zod · Vitest · GitHub Actions</p>
+              <p class="domain">Data: professional League of Legends match results.</p>
+            </details>
             <div class="p-links">
               <a class="btn btn-sm btn-demo" href="https://adequate-alan.github.io/lol-drafting/" rel="noopener">Live demo <span class="arrow" aria-hidden="true">&rarr;</span></a>
               <a class="text-link" href="https://github.com/adequate-alan/lol-drafting" rel="noopener">Code <span class="arrow" aria-hidden="true">&rarr;</span></a>
@@ -326,13 +343,16 @@
               <li><span class="num">19</span><span>automated tests passing on every update</span></li>
             </ul>
             <ul class="points">
-              <li>A SQL star schema with 10 reporting views and 15 analysis queries covering financial statements, budget vs. actual variance, AR aging, DSO and cash flow for a simulated $50M distributor (3 years, 24K invoices, about 160K ledger lines).</li>
-              <li>Investigated a $459K gross profit shortfall against budget: lower sales volume drove almost all of it (&minus;$481K), while margins were on plan (+$23K).</li>
-              <li>A Python pipeline with month-end close controls, a backtested revenue forecast and benchmarking against 8 public distributors using real SEC 10-K data, kept separate from the simulated data.</li>
-              <li>Power BI report in progress: its DAX measures and page designs are done.</li>
+              <li>A SQL star schema with 10 reporting views and 15 analysis queries: financial statements, budget vs. actual, AR aging, DSO and cash flow for a simulated $50M distributor.</li>
+              <li>Traced a $459K gross profit shortfall to lower sales volume (&minus;$481K), while margins were on plan (+$23K).</li>
+              <li>A Python pipeline with month-end close controls, a backtested revenue forecast and benchmarking against 8 public distributors from SEC 10-K data.</li>
             </ul>
-            <p class="tools">SQL · Python · pandas · Power BI · DAX · GitHub Actions</p>
-            <p class="domain">Data: a fictional company with simulated books, plus real SEC data for peers, labeled separately.</p>
+            <details class="built">
+              <summary>How it&rsquo;s built</summary>
+              <p class="tools">SQL · Python · pandas · Power BI · DAX · GitHub Actions</p>
+              <p class="domain">Data: a fictional company with simulated books, plus real SEC data for peers, labeled separately.</p>
+              <p class="domain">Scale: 3 years, 24K invoices and about 160K ledger lines. Power BI report in progress: its DAX measures and page designs are done.</p>
+            </details>
             <!-- REPO: when public, replace with links to the repository and its case study -->
             <div class="p-links">
               <span class="soon">Code and case study coming soon</span>
@@ -436,8 +456,8 @@
           <p>I bring finance, data and technology together. I'm a UCF finance graduate with a minor in computer science, and my interests span financial analysis, forecasting, data analytics and automation.</p>
           <p>I combine hands-on financial reporting experience with technical skills to build tools, analyze complex data and make better-informed decisions.</p>
           <dl class="about-stats">
-            <div class="st-green"><dt>16%</dt><dd>Reduction in forecast error</dd></div>
-            <div class="st-yellow"><dt>2,108</dt><dd>Out-of-sample predictions</dd></div>
+            <div class="st-green"><dt>3</dt><dd>Independent projects, built and maintained</dd></div>
+            <div class="st-yellow"><dt>EN/ES</dt><dd>Bilingual: English and Spanish</dd></div>
           </dl>
           <p class="about-close"><mark>If you need someone who’ll get the numbers right, let’s talk.</mark></p>
           <div class="about-actions">
@@ -1173,6 +1193,55 @@
         });
       }
     })();
+
+      /* Adequate backtest explorer (Dec 7). Figures from ros_backtest.py run on Dec 7, 2026: mean absolute error in PPG,
+         model vs. season-average baseline, pooled over 2024-25 cutoff weeks 2-10 (2,108 cases). */
+      (function () {
+        var box = document.getElementById("bt"); if (!box) return;
+        var rows = document.getElementById("bt-rows"), pill = box.querySelector(".bt-pill"), btns = box.querySelectorAll(".bt-chips button");
+        var D = {
+          all: [["All", 3.242, 3.856]],
+          pos: [["QB", 3.426, 4.318], ["RB", 3.238, 3.638], ["WR", 3.198, 3.858], ["TE", 3.134, 3.691]],
+          week: [["Week 2", 3.1953, 4.3109], ["Week 3", 3.100, 3.814], ["Week 4", 3.209, 3.834], ["Week 6", 3.254, 3.689], ["Week 8", 3.241, 3.684], ["Week 10", 3.454, 3.802]]
+        };
+        var MAX = 4.4, reduce = matchMedia("(prefers-reduced-motion: reduce)");
+        function f2(x) { return x.toFixed(2); }
+        function html(split) {
+          return '<p class="bt-key" aria-hidden="true"><i class="k-base"></i>Season average<i class="k-model"></i>Adequate</p>' + D[split].map(function (r) {
+            var pct = Math.round((1 - r[1] / r[2]) * 100);
+            return '<div class="bt-g" role="img" aria-label="' + r[0] + ': Adequate ' + f2(r[1]) + ' vs season average ' + f2(r[2]) + ', ' + pct + '% lower">' +
+              '<span class="bt-l">' + r[0] + '</span><span class="bt-bars"><span class="bar"><i style="width:' + (r[2] / MAX * 100).toFixed(1) + '%"></i></span>' +
+              '<span class="bar model"><i style="width:' + (r[1] / MAX * 100).toFixed(1) + '%"></i></span></span>' +
+              '<span class="bt-v"><b>' + f2(r[1]) + '</b> vs ' + f2(r[2]) + '</span><span class="bt-d">&minus;' + pct + '%</span></div>';
+          }).join("");
+        }
+        function place(b, animate) {
+          if (!pill || !b) return;
+          pill.style.transition = animate && !reduce.matches ? "" : "none";
+          pill.style.width = b.offsetWidth + "px";
+          pill.style.transform = "translateX(" + b.offsetLeft + "px)";
+        }
+        function grow() {
+          if (reduce.matches) return;
+          rows.querySelectorAll(".bar i").forEach(function (i) { i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" }); });
+        }
+        btns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.getAttribute("aria-pressed") === "true") return;
+            btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            place(b, true);
+            rows.innerHTML = html(b.dataset.split); grow();
+          });
+        });
+        rows.innerHTML = html("all");
+        requestAnimationFrame(function () { place(box.querySelector('.bt-chips [aria-pressed="true"]'), false); });
+        addEventListener("resize", function () { place(box.querySelector('.bt-chips [aria-pressed="true"]'), false); });
+        if (document.fonts) document.fonts.ready.then(function () { place(box.querySelector('.bt-chips [aria-pressed="true"]'), false); });
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { grow(); io.disconnect(); } }, { threshold: 0.6 });
+          io.observe(rows);
+        }
+      })();
   </script>
 </body>
 </html>
