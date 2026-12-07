@@ -662,3 +662,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .lightbox img { width: 1000px; max-width: none; }
   .lightbox form { left: 0; }
 }
+
+/* Balanced headings and readable rag (Dec 7, approved visual polish C): short headings and the proof line
+   split their lines evenly; body copy avoids a lone last word. Line breaks only; no size, spacing or layout change. */
+.caps h3, .proof-text strong, .tagline, .work-head h2, .section-label + h2 { text-wrap: balance; }
+.caps p, .proof-text span, .points li, .results li span, .chart-note, .role-head + p, .section p { text-wrap: pretty; }
