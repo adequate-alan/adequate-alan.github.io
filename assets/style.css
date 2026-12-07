@@ -80,7 +80,7 @@ body {
 .theme-ready .site-header,
 .theme-ready .shot,
 .theme-ready .ledger {
-  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,7 +273,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .shot-bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--rule); font: 0.82rem/1 var(--sans); color: var(--muted); }
 .shot-bar::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rule-strong); box-shadow: 14px 0 0 var(--rule-strong), 28px 0 0 var(--rule-strong); margin-right: 30px; }
 .shot-img { display: grid; }
-.shot-img img { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; transition: opacity 0.35s ease; }
+.shot-img img { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; transition: opacity 0.2s ease; }
 .shot-img .img-dark { opacity: 0; }
 :root[data-theme="dark"] .shot-img .img-light { opacity: 0; }
 :root[data-theme="dark"] .shot-img .img-dark { opacity: 1; }
@@ -678,3 +678,12 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .site-nav ul.pill-run > li { position: relative; z-index: 1; }
 .nav-pill { position: absolute; left: 0; top: 0; z-index: 0; border: 2px solid transparent; box-sizing: border-box; pointer-events: none; }
 .site-nav a.pill-hold { background: transparent !important; border-color: transparent !important; transition: none; }
+
+/* Hover polish (Dec 7, five-tool pass): every link and button eases its hover in over 100ms instead of snapping
+   (DESIGN.md: hover 100ms). The screenshot card's lift and shadow now animate (its transition named only theme
+   colors). Reduced motion keeps the global transition: none above. */
+.btn { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease; }
+.icon-btn { transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease; }
+.social a { transition: color 0.1s ease, background-color 0.1s ease, border-color 0.1s ease; }
+.text-link, .contact-row .mail, footer a, .proof strong { transition: color 0.1s ease, text-decoration-color 0.1s ease; }
+.shot, .theme-ready .shot { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
