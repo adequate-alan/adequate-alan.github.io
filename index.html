@@ -1110,7 +1110,7 @@
         function setCh(n, user) { if (user) restart(); if (n !== ch || busy) go(n); }
         // Auto cycle while visible and not paused.
         function tick() { timer = 0; if (!paused && inView && !busy) go(ORDER[(ORDER.indexOf(ch) + 1) % ORDER.length]); restart(); }
-        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 3800); }
+        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 2400); }
         fader.addEventListener("input", function () { setCh(+fader.value, true); });
         Array.prototype.forEach.call(document.querySelectorAll(".board [data-ch]"), function (b) { b.addEventListener("click", function () { setCh(+b.getAttribute("data-ch"), true); }); });
         main.addEventListener("click", function () {
