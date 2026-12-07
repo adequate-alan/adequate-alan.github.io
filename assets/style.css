@@ -1038,3 +1038,11 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .fa-note { margin-top: 14px; font-size: 0.84rem; color: var(--text-2); }
 @media (max-width: 520px) { .fa-row { grid-template-columns: 1fr 64px; row-gap: 4px; } .fa-row .bt-bars { grid-column: 1 / -1; grid-row: 2; } .fa-row .bt-v { grid-column: 1 / -1; grid-row: 3; font-size: 0.78rem; } .fa-row .bt-d { grid-column: 2; grid-row: 1; } }
 .fa-row .bt-v { text-align: right; }
+
+/* Dec 7: section headings borrow one device each from the About headline (ring, box, inline icon) */
+.h-ring { position: relative; display: inline-block; padding: 0 0.12em; margin: 0.12em 0; }
+.h-ring::before { content: ""; position: absolute; inset: -0.24em -0.34em -0.2em; border: 3px solid var(--pink); border-radius: 50%; transform: rotate(-3deg); pointer-events: none; }
+.h-box { display: inline-block; padding: 0.04em 0.16em 0; border: 3px solid var(--line); border-radius: 10px; color: var(--ink); box-shadow: 4px 4px 0 var(--line); transform: rotate(-1.5deg); }
+.h-green { background: var(--green); }
+.h-yellow { background: var(--yellow); }
+.h-ico { display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.18em; vertical-align: 0.02em; color: var(--text); }
