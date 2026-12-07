@@ -698,15 +698,11 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   --rope: 150px; --bw: 252px;
   position: relative; margin-top: -72px; display: flex; flex-direction: column; align-items: center;
 }
-.strap {
-  position: absolute; left: 50%; top: 0; width: 30px; height: var(--rope); margin-left: -15px;
-  transform-origin: 50% 0; background: var(--green); border: 2px solid var(--line); border-top: 0;
-  overflow: hidden; z-index: 3; pointer-events: none;
-}
-.strap span {
-  position: absolute; left: 50%; top: 6px; white-space: nowrap; writing-mode: vertical-rl;
-  transform: translateX(-50%); font: 700 0.62rem/1 var(--mono); letter-spacing: 0.14em; color: var(--ink);
-}
+.strap-svg { position: absolute; left: 50%; top: 0; overflow: visible; z-index: 3; pointer-events: none; }
+.strap-edge, .strap-fill { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
+.strap-edge { stroke: var(--line); stroke-width: 32px; }
+.strap-fill { stroke: var(--green); stroke-width: 28px; }
+.strap-text { font: 700 10px var(--mono); letter-spacing: 0.14em; fill: var(--ink); }
 .badge {
   position: relative; margin-top: var(--rope); width: var(--bw);
   padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: grab;
@@ -721,13 +717,10 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   background: var(--surface); border: 2px solid var(--line); border-radius: 6px;
 }
 .badge-clip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 12px; margin-left: -7px; border: 2px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; }
-.badge-card {
-  display: grid; position: relative; transform-style: preserve-3d;
-  transition: transform 0.45s cubic-bezier(.16, 1, .3, 1);
-}
-.badge[aria-pressed="true"] .badge-card { transform: rotateY(180deg); }
+.badge-card { display: grid; position: relative; transform-style: preserve-3d; --shade: 0; }
+.badge-face::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--shade); pointer-events: none; border-radius: inherit; }
 .badge-face {
-  grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 0 0 18px; border: 3px solid var(--line); border-radius: var(--radius);
   background: var(--surface); color: var(--text); box-shadow: 8px 8px 0 var(--line);
   backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
@@ -777,7 +770,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .hero > .wrap + .wrap { margin-top: 48px; }
 }
 @media (max-width: 520px) {
-  .lanyard { --rope: 44px; --bw: 216px; margin-top: -40px; }
+  .lanyard { --rope: 60px; --bw: 216px; margin-top: -40px; }
   .badge-photo { width: 116px; height: 116px; }
   .lanyard-hint { margin-top: 24px; }
   .badge-name { font-size: 2rem; }
@@ -810,8 +803,9 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .tw.typing::after { content: ""; display: inline-block; width: 0.08em; height: 0.82em; margin-left: 0.04em; vertical-align: -0.04em; background: currentColor; animation: tw-blink 1s steps(1) infinite; }
 @keyframes tw-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tw.typing::after { animation: none; } }
-/* Pause control for the looping word (WCAG 2.2.2), a small round button at the end of the kicker row. */
-.tw-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; position: relative; }
+/* Pause control for the looping word (WCAG 2.2.2): a small round button at the bottom right of the headline. */
+.h1-wrap { position: relative; }
+.tw-toggle { position: absolute; right: 0; bottom: 2px; display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--text); cursor: pointer; }
 .tw-toggle[hidden] { display: none; }
 .tw-toggle::before { content: ""; position: absolute; inset: -7px; }
 .tw-toggle svg { width: 12px; height: 12px; }
