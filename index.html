@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207za">
+  <link rel="stylesheet" href="assets/style.css?v=20261207zb">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -322,6 +322,30 @@
           <figure class="fa-visual" style="margin:0">
             <h4>Gross profit variance, FY2025</h4>
             <p class="sub">Was the miss to budget about volume or margin?</p>
+            <div class="bt-chips fa-chips" role="group" aria-label="Split the gross profit variance">
+              <span class="bt-pill" aria-hidden="true"></span>
+              <button type="button" aria-pressed="true" data-view="total">Total</button>
+              <button type="button" aria-pressed="false" data-view="lines">By product line</button>
+            </div>
+            <div class="fa-lines" hidden>
+              <p class="bt-key" aria-hidden="true"><i class="k-vol"></i>Volume effect<i class="k-rate"></i>Rate effect</p>
+                <div class="fa-row" role="img" aria-label="Electrical and Lighting: volume effect minus $180K, rate effect +$4K, total minus $177K">
+                  <span class="fa-l">Electrical &amp; Lighting</span>
+                  <span class="bt-bars"><span class="bar fa-vol"><i style="width:85.7%"></i></span><span class="bar fa-rate"><i style="width:1.9%"></i></span></span>
+                  <span class="bt-v">&minus;$180K &middot; +$4K</span><span class="bt-d">&minus;$177K</span>
+                </div>
+                <div class="fa-row" role="img" aria-label="Fasteners and Hardware: volume effect minus $210K, rate effect +$28K, total minus $182K">
+                  <span class="fa-l">Fasteners &amp; Hardware</span>
+                  <span class="bt-bars"><span class="bar fa-vol"><i style="width:100.0%"></i></span><span class="bar fa-rate"><i style="width:13.3%"></i></span></span>
+                  <span class="bt-v">&minus;$210K &middot; +$28K</span><span class="bt-d">&minus;$182K</span>
+                </div>
+                <div class="fa-row" role="img" aria-label="Safety and PPE: volume effect minus $91K, rate effect minus $8K, total minus $100K">
+                  <span class="fa-l">Safety &amp; PPE</span>
+                  <span class="bt-bars"><span class="bar fa-vol"><i style="width:43.3%"></i></span><span class="bar fa-rate"><i style="width:3.8%"></i></span></span>
+                  <span class="bt-v">&minus;$91K &middot; &minus;$8K</span><span class="bt-d">&minus;$100K</span>
+                </div>
+              <p class="fa-note">Budget $16.11M &rarr; actual $15.65M. Every line missed on volume; only Safety &amp; PPE also lost margin.</p>
+            </div>
             <svg viewBox="0 0 480 176" role="img" aria-labelledby="fa-chart-t">
               <title id="fa-chart-t">Gross profit variance bridge for FY2025: volume effect minus $481K, rate effect plus $23K, total variance minus $459K.</title>
               <line class="axis" x1="460" y1="8" x2="460" y2="170"/>
@@ -1279,6 +1303,30 @@
             .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
           reduce.addEventListener && reduce.addEventListener("change", sync);
         });
+      })();
+
+      /* Financial Analytics variance split (Dec 7): Total (the bridge chart) or By product line, from the FA README's
+         Query 12 table. Same chip control and motion rules as the Adequate backtest explorer. */
+      (function () {
+        var fig = document.querySelector(".fa-visual"); if (!fig) return;
+        var chips = fig.querySelector(".fa-chips"); if (!chips) return;
+        var pill = chips.querySelector(".bt-pill"), btns = chips.querySelectorAll("button"), svg = fig.querySelector("svg"), lines = fig.querySelector(".fa-lines");
+        var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+        function place(b, anim) { pill.style.transition = anim && !reduce.matches ? "" : "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = "translateX(" + b.offsetLeft + "px)"; }
+        function cur() { return chips.querySelector('[aria-pressed="true"]'); }
+        btns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.getAttribute("aria-pressed") === "true") return;
+            btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            place(b, true);
+            var showLines = b.dataset.view === "lines";
+            lines.hidden = !showLines; svg.style.display = showLines ? "none" : "";
+            if (showLines && !reduce.matches) lines.querySelectorAll(".bar i").forEach(function (i) { i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" }); });
+          });
+        });
+        requestAnimationFrame(function () { place(cur(), false); });
+        addEventListener("resize", function () { place(cur(), false); });
+        if (document.fonts) document.fonts.ready.then(function () { place(cur(), false); });
       })();
   </script>
 </body>
