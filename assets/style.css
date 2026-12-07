@@ -793,8 +793,13 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .about-lead { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: clamp(2.4rem, 5.2vw, 4rem); line-height: 0.92; color: var(--text); text-wrap: balance; margin-bottom: 22px; }
 .about-body p + p { margin-top: 16px; }
 .about-body p:not(.about-lead) { font-size: 1.06rem; line-height: 1.65; color: var(--text-2); }
-.about-body .about-close { margin-top: 26px; color: var(--text); font-weight: 600; font-size: 1.14rem; }
-.about-close mark { background: var(--yellow); color: var(--ink); padding: 0.08em 0.25em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Closing line (Dec 7, matched to the reference): bigger and bold, with a highlighter stroke across the lower half of
+   each line instead of a full block, so the text keeps its own color in both themes. */
+.about-body p.about-close { margin-top: 28px; color: var(--text); font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 1.6rem); line-height: 1.45; letter-spacing: -0.01em; text-wrap: balance; }
+.about-close mark {
+  color: inherit; padding: 0 0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--pink) 72%, transparent) 55%, color-mix(in srgb, var(--pink) 72%, transparent) 92%, transparent 92%);
+}
 .about-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
 
 /* LinkedIn in the header, beside the theme switch. Hidden on the smallest phones, where the hero and contact links
@@ -832,8 +837,14 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
     font: 700 0.72rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); text-decoration: none;
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease; touch-action: manipulation;
   }
-  .dock a:hover { color: var(--text); border-color: var(--line); }
+  @media (hover: hover) { .dock a:hover { color: var(--text); border-color: var(--line); } }
   .dock a[aria-current="true"] { background: var(--yellow); color: var(--ink); border-color: var(--line); }
+  /* With the script, one pill follows the scroll (see index.html) and the links stay clear on top of it. */
+  .dock ul { position: relative; }
+  .dock li { position: relative; z-index: 1; }
+  .dock-pill { position: absolute; left: 0; top: 5px; bottom: 5px; z-index: 0; background: var(--yellow); border: 2px solid var(--line); border-radius: 999px; box-sizing: border-box; pointer-events: none; }
+  .dock.has-pill a, .dock.has-pill a[aria-current="true"] { background: transparent; border-color: transparent; color: var(--text); }
+  .dock.has-pill a.dock-on { color: var(--ink); }
   footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 360px) { .dock a { padding: 0 10px; } }
