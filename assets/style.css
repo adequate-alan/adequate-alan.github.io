@@ -703,6 +703,14 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   --rope: 150px; --bw: 252px;
   position: relative; margin-top: -72px; display: flex; flex-direction: column; align-items: center;
 }
+/* Soft shadow the badge casts on the wall behind it (Dec 7); the script moves it with the swing and tilt. */
+.badge-cast {
+  position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; border-radius: var(--radius);
+  background: rgba(20, 20, 20, 0.24); filter: blur(9px); will-change: transform;
+}
+:root[data-theme="dark"] .badge-cast { background: rgba(0, 0, 0, 0.75); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge-cast { background: rgba(0, 0, 0, 0.75); } }
+@media print { .badge-cast { display: none; } }
 .strap-svg { position: absolute; left: 50%; top: 0; overflow: visible; z-index: 3; pointer-events: none; }
 .strap-edge, .strap-fill { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
 .strap-edge { stroke: var(--line); stroke-width: 32px; }
@@ -712,7 +720,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   position: relative; margin-top: var(--rope); width: var(--bw);
   padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: grab;
   transform-origin: 50% 0; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 4;
-  perspective: 1100px; -webkit-tap-highlight-color: transparent;
+  perspective: 900px; -webkit-tap-highlight-color: transparent;
 }
 .badge.dragging { cursor: grabbing; }
 .badge:focus-visible { outline: none; }
