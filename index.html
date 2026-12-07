@@ -634,7 +634,7 @@
         var badge = document.getElementById("badge");
         if (!wrap || !badge) return;
         var svg = wrap.querySelector(".strap-svg"), edge = svg.querySelector(".strap-edge"), fill = svg.querySelector(".strap-fill"), label = svg.querySelector(".strap-text");
-        var N = 6, G = 2600, SUB = 8;
+        var N = 6, G = 2600, SUB = 12;
         var px = [], py = [], qx = [], qy = [], w = []; // positions, previous positions, inverse masses; 0..N rope, N+1 badge centre
         var L = 150, R = 180, seg = 25, reachL = 400, raf = 0, last = 0, settle = 0;
         var drag = null, moved = false, lastMove = 0, ROPE_C = 0.00004;
@@ -647,7 +647,7 @@
           for (var i = 0; i <= N + 1; i++) {
             px[i] = qx[i] = 0;
             py[i] = qy[i] = i <= N ? seg * i : L + R;
-            w[i] = i === 0 ? 0 : i <= N - 1 ? 1 / 0.04 : i === N ? 1 / 0.12 : 1;
+            w[i] = i === 0 ? 0 : i <= N - 1 ? 1 / 0.15 : i === N ? 1 / 0.25 : 1;
           }
           render();
         }
@@ -662,7 +662,7 @@
           px[j] += nx * lam * w[j]; py[j] += ny * lam * w[j];
         }
         function step(h) {
-          var damp = Math.exp(-1.1 * h), i;
+          var damp = Math.exp(-1.6 * h), i;
           for (i = 1; i <= N + 1; i++) {
             var vx = (px[i] - qx[i]) * damp, vy = (py[i] - qy[i]) * damp;
             // Speed limit (about 2,900 px/s): a hard throw stays on screen.
@@ -673,11 +673,11 @@
           }
           for (i = 0; i < N; i++) link(i, i + 1, rest(i), ROPE_C, h, true);
           link(N, N + 1, R, 0, h, false); // the badge is rigid
-          if (drag) {
+          if (drag && drag.on) {
             // Pull the grabbed point of the badge toward the pointer; the clip and the badge centre share the
             // correction by where along the badge the grab is, so a grab low on the card tips it about the clip.
             var t = drag.t, gx = px[N] + (px[N + 1] - px[N]) * t, gy = py[N] + (py[N + 1] - py[N]) * t;
-            var ex = drag.x - gx, ey = drag.y - gy, a = 1 - t, b = t, s = 0.9 / (a * a * w[N] + b * b * w[N + 1]);
+            var ex = drag.x - gx, ey = drag.y - gy, a = 1 - t, b = t, s = 0.6 / (a * a * w[N] + b * b * w[N + 1]);
             px[N] += ex * a * w[N] * s; py[N] += ey * a * w[N] * s;
             px[N + 1] += ex * b * w[N + 1] * s; py[N + 1] += ey * b * w[N + 1] * s;
           }
@@ -735,30 +735,32 @@
           drag.ox = p.x - gx; drag.oy = p.y - gy; // keep the card from jumping to the finger
           moved = false;
           badge.setPointerCapture(e.pointerId);
-          badge.classList.add("dragging");
-          wake();
+          // Nothing moves until the pointer really drags (6px): a tap only flips the card, it never shakes it.
         });
         badge.addEventListener("pointermove", function (e) {
           if (!drag || e.pointerId !== drag.id) return;
-          if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) moved = true;
+          if (!drag.on && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) {
+            moved = true; drag.on = true; badge.classList.add("dragging"); wake();
+          }
           var p = local(e);
           drag.x = p.x - drag.ox; drag.y = p.y - drag.oy; lastMove = performance.now();
         });
         function release(e) {
           if (!drag || e.pointerId !== drag.id) return;
+          var was = drag.on;
           drag = null; box = null; badge.classList.remove("dragging");
-          wake();
+          if (was) wake();
         }
         badge.addEventListener("pointerup", release);
         badge.addEventListener("pointercancel", release);
         // Flip like a real card: a tap gives it a spin about its long axis (direction from which half you tap),
-        // a rotational spring with light damping lets it overshoot a little and wobble to rest, and the tap also
-        // nudges the swing. The face away from the light darkens as it turns. Reduced motion: it turns at once.
+        // a rotational spring, damped so it settles with only a hint of overshoot. The swing is left alone.
+        // The face away from the light darkens as it turns. Reduced motion: it turns at once.
         var card = badge.querySelector(".badge-card"), fy = 0, fv = 0, ft = 0, fraf = 0, flast = 0;
         function flipTick(now) {
           fraf = 0;
           var dt = Math.min(1 / 30, (now - (flast || now)) / 1000); flast = now;
-          for (var k = 0; k < 4; k++) { var h = dt / 4; fv += (140 * (ft - fy) - 15 * fv) * h; fy += fv * h; }
+          for (var k = 0; k < 4; k++) { var h = dt / 4; fv += (150 * (ft - fy) - 21 * fv) * h; fy += fv * h; }
           var done = Math.abs(ft - fy) < 0.2 && Math.abs(fv) < 0.5;
           if (done) fy = ft;
           card.style.transform = "rotateY(" + fy.toFixed(2) + "deg)";
@@ -769,9 +771,8 @@
           ft += 180 * dir;
           badge.setAttribute("aria-pressed", Math.round(ft / 180) % 2 ? "true" : "false");
           if (calm()) { fy = ft; fv = 0; card.style.transform = "rotateY(" + fy + "deg)"; return; }
-          fv += 260 * dir; // the flick itself
+          fv += 120 * dir; // the flick itself
           if (!fraf) { flast = 0; fraf = requestAnimationFrame(flipTick); }
-          qx[N + 1] -= 0.45 * dir; wake(); // the flick also sets it swinging a little
         }
         var tapX = 0;
         badge.addEventListener("pointerup", function (e) { var r = badge.getBoundingClientRect(); tapX = e.clientX - (r.left + r.width / 2); }, true);
