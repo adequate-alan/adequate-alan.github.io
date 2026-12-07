@@ -1047,12 +1047,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .h-yellow { background: var(--yellow); }
 .h-ico { display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.18em; vertical-align: 0.02em; color: var(--text); }
 
-/* Dec 7: on phones the badge is smaller and hangs on a shorter strap, so the headline starts higher on the first screen. */
+/* Dec 7: on phones the kicker drops the name and location pills, which the badge above already shows. (Badge size reverted at Alan's request.) */
 @media (max-width: 520px) {
-  .lanyard { --rope: 40px; --bw: 188px; }
-  .badge-photo { width: 96px; height: 96px; }
-  .badge-name { font-size: 1.75rem; }
-  .badge-big { font-size: 2.7rem; margin-top: 16px; }
-  .lanyard-hint { margin-top: 18px; }
   .kicker .name, .kicker .loc { display: none; }   /* the badge right above already shows the name and Orlando */
 }
