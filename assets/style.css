@@ -695,7 +695,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Lanyard badge (Dec 7, inspired by an ID-badge hero Alan liked). The badge hangs from the header rule on a strap;
    it can be dragged and swings back under simple pendulum physics (index.html script), and flips on click, Enter or
-   Space. Physics only runs while the user is playing with it; reduced motion hangs it still and flips at once.
+   Space. Physics only runs while the user is playing with it; drag and the 3D flip still run under reduced motion (user-started).
    Core capabilities moved from the hero column to a full-width band under the hero so the badge can have the column. */
 .hero { position: relative; }
 .hero-grid { align-items: start; }
