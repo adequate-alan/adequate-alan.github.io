@@ -962,3 +962,18 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .scr-pause .ic-play, .scr-pause[aria-pressed="true"] .ic-pause { display: none; }
 .scr-pause[aria-pressed="true"] .ic-play { display: inline; }
 .scr-pause:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* Dec 7: project cards fold the tech line and data notes into "How it's built" */
+.built { margin-top: 22px; border-top: 2px solid var(--line); }
+.built > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 2px; cursor: pointer; list-style: none;
+  font: 700 0.74rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+.built > summary::-webkit-details-marker { display: none; }
+.built > summary::after { content: "+"; font: 700 1.1rem/1 var(--mono); transition: transform 0.18s cubic-bezier(.16,1,.3,1); }
+.built[open] > summary::after { transform: rotate(45deg); }
+@media (hover: hover) { .built > summary:hover { color: var(--text); } }
+.built > summary:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.built .tools { margin-top: 10px; }
+.built[open] > :not(summary) { animation: built-in 0.18s ease-out; }
+@keyframes built-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes built-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .built[open] > :not(summary) { animation: built-fade 0.12s linear; } .built > summary::after { transition: none; } }
