@@ -463,8 +463,8 @@
     <ul>
       <li><a href="#top">Home</a></li>
       <li><a href="#work">Work</a></li>
+      <li><a href="#experience">Experience</a></li>
       <li><a href="#about">About</a></li>
-      <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
 
@@ -893,8 +893,8 @@
 
       // Phone dock (Dec 7): one yellow pill that follows the scroll instead of jumping between items. It rests on an
       // item while you read its part of the page and glides to the next over the last stretch before that section
-      // reaches the spy line (45% down), so it moves at your scrolling speed. Sections without a dock item (Experience,
-      // Skills, Education) keep Work lit. It is driven by your own scroll, like the badge drag, so it also runs under
+      // reaches the spy line (45% down), so it moves at your scrolling speed. Sections without a dock item (Skills,
+      // Education, Contact) keep the item before them lit. It is driven by your own scroll, like the badge drag, so it also runs under
       // reduced motion. aria-current stays on the real section's link.
       (function () {
         var dock = document.querySelector(".dock"), ul = dock && dock.querySelector("ul");
