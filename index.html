@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207k">
+  <link rel="stylesheet" href="assets/style.css?v=20261207l">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,6 +101,10 @@
             <span class="name">Alan Muniz</span>
             <span class="loc">Orlando, FL</span>
             <span class="status">Open to opportunities</span>
+            <button class="tw-toggle" id="tw-toggle" type="button" aria-pressed="false" aria-label="Pause headline animation" hidden>
+              <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            </button>
           </div>
           <h1 id="hero-h">
             <span class="line">Finance meets technology.</span>
@@ -707,40 +711,56 @@
         reset();
       })();
 
-      // Typewriter word (Dec 7, Alan asked for it after the reference site). The headline is complete on first paint;
-      // a moment later the highlighted word is retyped as "forecasts." and "budgets." and comes back to "decisions."
-      // once, in under 5 seconds, then stops. The word's box keeps its width so nothing reflows. Screen readers get
-      // the static headline (aria-label). Reduced motion: never runs.
+      // Typewriter word (Dec 7, Alan: keep it changing "like it's being typed", as on the reference site). The headline
+      // is complete on first paint; then the highlighted word is deleted and retyped in a loop. Its box keeps the widest
+      // word's width so nothing reflows. Screen readers get the static headline (aria-label). Because it runs longer
+      // than 5 seconds, a pause button sits beside the kicker (WCAG 2.2.2); it also idles while the hero is off screen.
+      // Typing changes text without moving anything, so it runs under reduced motion too; only the caret blink stops.
       (function () {
         var tw = document.getElementById("tw");
-        if (!tw || calm()) return;
+        var btn = document.getElementById("tw-toggle");
+        if (!tw) return;
         var h1 = document.getElementById("hero-h");
         h1.setAttribute("aria-label", "Finance meets technology. Data meets decisions.");
-        var words = ["decisions.", "forecasts.", "budgets.", "decisions."], wi = 0;
+        var words = ["decisions.", "forecasts.", "budgets.", "insights."], wi = 0;
+        var timer = 0, paused = false, visible = true, busy = false;
+        function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
+        function del(done) {
+          var t = tw.textContent;
+          if (!t.length) return done();
+          tw.textContent = t.slice(0, -1);
+          later(function () { del(done); }, 40);
+        }
+        function type(w, i, done) {
+          tw.textContent = w.slice(0, i);
+          if (i >= w.length) return done();
+          later(function () { type(w, i + 1, done); }, 75);
+        }
+        function cycle() {
+          if (paused || !visible) { busy = false; return; }
+          busy = true;
+          wi = (wi + 1) % words.length;
+          del(function () { type(words[wi], 1, function () { busy = false; later(cycle, 1900); }); });
+        }
+        function resume() { if (!busy && !paused && visible) later(cycle, 900); }
         function start() {
-          // Reserve the widest word's width (measured once fonts are in) so the highlight never jumps.
           var w = 0;
           words.forEach(function (x) { tw.textContent = x; w = Math.max(w, tw.getBoundingClientRect().width); });
           tw.textContent = words[0];
           tw.style.minWidth = Math.ceil(w) + "px";
           tw.classList.add("typing");
-          setTimeout(next, 1100);
+          if (btn) btn.hidden = false;
+          later(cycle, 1400);
         }
-        function del(done) {
-          var t = tw.textContent;
-          if (!t.length) return done();
-          tw.textContent = t.slice(0, -1);
-          setTimeout(function () { del(done); }, 32);
-        }
-        function type(w, i, done) {
-          tw.textContent = w.slice(0, i);
-          if (i >= w.length) return done();
-          setTimeout(function () { type(w, i + 1, done); }, 62);
-        }
-        function next() {
-          wi++;
-          if (wi >= words.length) { tw.classList.remove("typing"); tw.style.minWidth = ""; return; }
-          del(function () { type(words[wi], 1, function () { setTimeout(next, wi === words.length - 1 ? 0 : 650); }); });
+        if (btn) btn.addEventListener("click", function () {
+          paused = !paused;
+          btn.setAttribute("aria-pressed", paused ? "true" : "false");
+          btn.setAttribute("aria-label", paused ? "Play headline animation" : "Pause headline animation");
+          if (paused) { clearTimeout(timer); busy = false; tw.textContent = words[wi]; tw.classList.remove("typing"); }
+          else { tw.classList.add("typing"); resume(); }
+        });
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) resume(); }).observe(h1);
         }
         (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
       })();

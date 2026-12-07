@@ -807,7 +807,17 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Typewriter word: a block caret shows only while it types. */
 .tw { display: inline-block; text-align: left; }
-.tw.typing::after { content: ""; display: inline-block; width: 0.08em; height: 0.82em; margin-left: 0.04em; vertical-align: -0.04em; background: currentColor; }
+.tw.typing::after { content: ""; display: inline-block; width: 0.08em; height: 0.82em; margin-left: 0.04em; vertical-align: -0.04em; background: currentColor; animation: tw-blink 1s steps(1) infinite; }
+@keyframes tw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tw.typing::after { animation: none; } }
+/* Pause control for the looping word (WCAG 2.2.2), a small round button at the end of the kicker row. */
+.tw-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; position: relative; }
+.tw-toggle[hidden] { display: none; }
+.tw-toggle::before { content: ""; position: absolute; inset: -7px; }
+.tw-toggle svg { width: 12px; height: 12px; }
+.tw-toggle .i-play, .tw-toggle[aria-pressed="true"] .i-pause { display: none; }
+.tw-toggle[aria-pressed="true"] .i-play { display: block; }
+.tw-toggle:hover { background: var(--surface); }
 
 /* Bottom dock on phones (Dec 7): a floating pill with the main sections, so a recruiter can jump around with a thumb.
    The current section gets the yellow block, like the desktop nav. */
