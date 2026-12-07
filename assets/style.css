@@ -667,3 +667,9 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
    split their lines evenly; body copy avoids a lone last word. Line breaks only; no size, spacing or layout change. */
 .caps h3, .proof-text strong, .tagline, .work-head h2, .section-label + h2 { text-wrap: balance; }
 .caps p, .proof-text span, .points li, .results li span, .chart-note, .role-head + p, .section p { text-wrap: pretty; }
+
+/* Sliding section pill (Dec 7): one copy (.nav-pill) moves between links while the real pill is held back. */
+.site-nav ul.pill-run { position: relative; }
+.site-nav ul.pill-run > li { position: relative; z-index: 1; }
+.nav-pill { position: absolute; left: 0; top: 0; z-index: 0; border: 2px solid transparent; box-sizing: border-box; pointer-events: none; }
+.site-nav a.pill-hold { background: transparent !important; border-color: transparent !important; transition: none; }
