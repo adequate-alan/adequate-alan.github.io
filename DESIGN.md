@@ -96,6 +96,8 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Navigation**: the nav pill slides like the sliding selection above, and the mobile menu fades.
 - **Press:** the neo-brutal drop into the shadow is the only tactile effect.
 - **Lanyard badge (Dec 7, 2026):** the hero ID badge hangs from the header rule on a green strap. It is the one place where physics is allowed: dragging swings it and it settles under gravity in about two seconds (the "no bounce" rule covers interface feedback, not this toy). It moves only while someone plays with it, never on load or scroll. Click, tap, Enter or Space flips it (450ms `cubic-bezier(.16,1,.3,1)`); arrow keys push it. Reduced motion: it hangs still, cannot be dragged, and flips at once. The card faces repeat the hero facts and are hidden from screen readers; the button carries the label.
+- **Typewriter word (Dec 7, 2026, Alan's call):** the headline is complete on first paint. About a second later the highlighted word is retyped as "forecasts." and "budgets." and returns to "decisions." once, in under 5 seconds, then stops for good. Its width is reserved so nothing reflows; screen readers get the static headline; reduced motion never runs it.
+- **Bottom dock (phones, ≤820px):** a floating pill (Home, About, Work, Contact) with 44px targets; the current section gets the yellow block, switched instantly by the same scroll spy as the desktop nav.
 - **Never:** staggered card reveals, scroll-triggered animations, parallax.
 
 ## UI checklist exceptions

@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207g">
+  <link rel="stylesheet" href="assets/style.css?v=20261207h">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -59,6 +59,7 @@
       <a class="brand" href="#top">Alan Muniz</a>
       <nav class="site-nav" aria-label="Sections">
         <ul>
+          <li><a href="#about">About</a></li>
           <li><a href="#work">Work</a></li>
           <li><a href="#experience">Experience</a></li>
           <li><a href="#skills">Skills</a></li>
@@ -67,6 +68,7 @@
         </ul>
       </nav>
       <div class="header-actions">
+        <a class="icon-btn header-in" href="https://www.linkedin.com/in/alanvallsmuniz" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode">
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
           <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
@@ -79,6 +81,7 @@
     </div>
     <nav class="mobile-nav" id="mobile-nav" aria-label="Sections" hidden>
       <ul class="wrap">
+        <li><a href="#about">About</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#skills">Skills</a></li>
@@ -101,7 +104,7 @@
           </div>
           <h1 id="hero-h">
             <span class="line">Finance meets technology.</span>
-            <span class="line"><em>Data meets decisions.</em></span>
+            <span class="line"><em>Data meets <span class="tw" id="tw">decisions.</span></em></span>
           </h1>
           <p class="intro">I'm a UCF finance graduate with a minor in computer science and three years of financial management experience. I'm interested in how finance, technology, and data can be used to solve problems, build better tools, and make more informed decisions.</p>
           <div class="hero-actions">
@@ -177,12 +180,33 @@
       </div>
     </section>
 
+    <!-- ===================== About ===================== -->
+    <!-- DRAFT copy (Dec 7) built only from facts Alan confirmed; he edits the wording. -->
+    <section class="section about" id="about" aria-labelledby="about-h">
+      <div class="wrap section-grid">
+        <div class="section-label">
+          <span class="idx">01</span>
+          <h2 id="about-h">About</h2>
+        </div>
+        <div class="about-body">
+          <p class="about-lead">I'm Alan, a finance graduate who builds the tools behind the numbers.</p>
+          <p>I studied finance at UCF with a minor in computer science, and for three years I was the financial manager of K&amp;K Tint, a window-tinting business in Miami. I kept its books in Excel every day, prepared the reports the owner used for budgeting, and looked for where costs could come down.</p>
+          <p>That work is why I started building my own tools. I use Python and JavaScript to pull in data, test forecasts against real outcomes, and turn the results into something a person can act on.</p>
+          <p class="about-close"><mark>If you need someone who checks the numbers and builds what keeps them right, let's talk.</mark></p>
+          <div class="about-actions">
+            <a class="btn btn-primary" href="#work">See my work</a>
+            <a class="btn" href="#contact">Contact me</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== Work ===================== -->
     <section class="section" id="work" aria-labelledby="work-h">
       <div class="wrap">
         <div class="work-head">
           <div>
-            <span class="idx">01</span>
+            <span class="idx">02</span>
             <h2 id="work-h">Selected work</h2>
           </div>
           <p>Independent projects I designed, built and maintain. Each one is documented and checked by automated tests.</p>
@@ -319,7 +343,7 @@
     <section class="section" id="experience" aria-labelledby="experience-h">
       <div class="wrap section-grid">
         <div class="section-label">
-          <span class="idx">02</span>
+          <span class="idx">03</span>
           <h2 id="experience-h">Experience</h2>
         </div>
         <article>
@@ -341,7 +365,7 @@
     <section class="section" id="skills" aria-labelledby="skills-h">
       <div class="wrap section-grid">
         <div class="section-label">
-          <span class="idx">03</span>
+          <span class="idx">04</span>
           <h2 id="skills-h">Skills</h2>
         </div>
         <div class="skills">
@@ -370,7 +394,7 @@
     <section class="section" id="education" aria-labelledby="education-h">
       <div class="wrap section-grid">
         <div class="section-label">
-          <span class="idx">04</span>
+          <span class="idx">05</span>
           <h2 id="education-h">Education</h2>
         </div>
         <div>
@@ -412,6 +436,15 @@
       </div>
     </section>
   </main>
+
+  <nav class="dock" aria-label="Quick sections">
+    <ul>
+      <li><a href="#top">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
 
   <dialog class="lightbox" id="lightbox" aria-label="Screenshot">
     <form method="dialog"><button class="icon-btn lb-close" aria-label="Close">
@@ -662,6 +695,44 @@
         reset();
       })();
 
+      // Typewriter word (Dec 7, Alan asked for it after the reference site). The headline is complete on first paint;
+      // a moment later the highlighted word is retyped as "forecasts." and "budgets." and comes back to "decisions."
+      // once, in under 5 seconds, then stops. The word's box keeps its width so nothing reflows. Screen readers get
+      // the static headline (aria-label). Reduced motion: never runs.
+      (function () {
+        var tw = document.getElementById("tw");
+        if (!tw || calm()) return;
+        var h1 = document.getElementById("hero-h");
+        h1.setAttribute("aria-label", "Finance meets technology. Data meets decisions.");
+        var words = ["decisions.", "forecasts.", "budgets.", "decisions."], wi = 0;
+        function start() {
+          // Reserve the widest word's width (measured once fonts are in) so the highlight never jumps.
+          var w = 0;
+          words.forEach(function (x) { tw.textContent = x; w = Math.max(w, tw.getBoundingClientRect().width); });
+          tw.textContent = words[0];
+          tw.style.minWidth = Math.ceil(w) + "px";
+          tw.classList.add("typing");
+          setTimeout(next, 1100);
+        }
+        function del(done) {
+          var t = tw.textContent;
+          if (!t.length) return done();
+          tw.textContent = t.slice(0, -1);
+          setTimeout(function () { del(done); }, 32);
+        }
+        function type(w, i, done) {
+          tw.textContent = w.slice(0, i);
+          if (i >= w.length) return done();
+          setTimeout(function () { type(w, i + 1, done); }, 62);
+        }
+        function next() {
+          wi++;
+          if (wi >= words.length) { tw.classList.remove("typing"); tw.style.minWidth = ""; return; }
+          del(function () { type(words[wi], 1, function () { setTimeout(next, wi === words.length - 1 ? 0 : 650); }); });
+        }
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+      })();
+
       // Header border once scrolled.
       var header = document.querySelector(".site-header");
       function onScroll() { header.classList.toggle("scrolled", window.scrollY > 8); }
@@ -699,7 +770,7 @@
       }
 
       // Active section indicator.
-      var links = Array.prototype.slice.call(document.querySelectorAll(".site-nav a, .mobile-nav a"));
+      var links = Array.prototype.slice.call(document.querySelectorAll(".site-nav a, .mobile-nav a, .dock a"));
       var byId = {};
       links.forEach(function (a) { var id = a.getAttribute("href").slice(1); (byId[id] = byId[id] || []).push(a); });
       if ("IntersectionObserver" in window) {
