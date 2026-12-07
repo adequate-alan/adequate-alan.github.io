@@ -439,18 +439,94 @@
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !mnav.hidden) { setMenu(false); menuBtn.focus(); } });
       window.addEventListener("resize", function () { if (window.innerWidth > 820) setMenu(false); });
 
-      // Screenshot lightbox, showing the image for the current theme.
+      // Screenshot lightbox, showing the image for the current theme. It grows out of the screenshot that was
+      // clicked and shrinks back into it (UI/UX audit, Dec 7, R2): 240ms in on a strong ease-out with the backdrop
+      // fading alongside, the close button settling 60ms after the image, 170ms out. Reduced motion: a plain fade.
       var lb = document.getElementById("lightbox");
       var lbImg = document.getElementById("lightbox-img");
+      var lbX = lb.querySelector(".lb-close");
+      var lbFrom = null, lbBusy = false, lbAnims = [];
+      var EASE_OUT = "cubic-bezier(.16, 1, .3, 1)", EASE_MOVE = "cubic-bezier(.4, 0, .2, 1)", EASE_IN = "cubic-bezier(.4, 0, 1, 1)";
+      function calm() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+      function play(el, frames, opts) {
+        if (!el.animate) return null;
+        try { var a = el.animate(frames, opts); lbAnims.push(a); return a; } catch (e) { return null; }
+      }
+      function stopAll() { lbAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); lbAnims = []; }
+      // Where the dialog has to sit so its image covers the card's image: the transform and a clip that shows only
+      // the card's height of it. Null when the card is off screen or the dialog was scrolled.
+      function fromCard() {
+        var src = lbFrom && lbFrom.querySelector(".shot-img");
+        if (!src || lb.scrollTop > 0 || lb.scrollLeft > 0) return null;
+        var a = src.getBoundingClientRect(), b = lbImg.getBoundingClientRect(), d = lb.getBoundingClientRect();
+        if (!a.width || !b.width || a.bottom < 0 || a.top > window.innerHeight) return null;
+        var s = a.width / b.width, ox = b.left - d.left, oy = b.top - d.top;
+        var hide = Math.max(0, d.height - oy - a.height / s);
+        return {
+          origin: ox + "px " + oy + "px",
+          transform: "translate(" + (a.left - b.left) + "px, " + (a.top - b.top) + "px) scale(" + s + ")",
+          clip: "inset(" + oy + "px 0px " + hide + "px " + ox + "px)"
+        };
+      }
+      function openFrom(card) {
+        if (lbBusy || lb.open) return;
+        lbBusy = true; lbFrom = card;
+        var key = card.getAttribute("data-full");
+        lbImg.src = "assets/img/" + key + "-" + current() + ".webp";
+        lbImg.alt = card.querySelector(".img-light").alt;
+        var ready = lbImg.decode ? lbImg.decode().catch(function () {}) : Promise.resolve();
+        ready.then(function () {
+          stopAll();
+          lb.showModal();
+          if (calm()) {
+            play(lb, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+            play(lb, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out", pseudoElement: "::backdrop" });
+          } else {
+            var f = fromCard();
+            if (f) {
+              lb.style.transformOrigin = f.origin;
+              play(lb, [{ transform: f.transform, clipPath: f.clip }, { transform: "none", clipPath: "inset(0px)" }], { duration: 240, easing: EASE_OUT });
+            } else {
+              play(lb, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE_OUT });
+            }
+            play(lb, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE_OUT, pseudoElement: "::backdrop" });
+            play(lbX, [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 160, delay: 140, easing: EASE_OUT, fill: "backwards" });
+          }
+          lbBusy = false;
+        });
+      }
+      function closeLb() {
+        if (lbBusy || !lb.open) return;
+        lbBusy = true;
+        stopAll();
+        var done = function () { lbBusy = false; stopAll(); lb.style.transformOrigin = ""; if (lb.open) lb.close(); };
+        var main;
+        if (calm()) {
+          main = play(lb, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_IN, fill: "forwards" });
+          play(lb, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_IN, fill: "forwards", pseudoElement: "::backdrop" });
+        } else {
+          var f = fromCard();
+          if (f) {
+            lb.style.transformOrigin = f.origin;
+            main = play(lb, [{ transform: "none", clipPath: "inset(0px)" }, { transform: f.transform, clipPath: f.clip }], { duration: 170, easing: EASE_MOVE, fill: "forwards" });
+          } else {
+            main = play(lb, [{ opacity: 1 }, { opacity: 0, transform: "scale(.96)" }], { duration: 170, easing: EASE_IN, fill: "forwards" });
+          }
+          play(lb, [{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: EASE_IN, fill: "forwards", pseudoElement: "::backdrop" });
+        }
+        if (main && main.finished) main.finished.then(done, done); else done();
+      }
       Array.prototype.forEach.call(document.querySelectorAll(".shot[data-full]"), function (b) {
         b.addEventListener("click", function () {
-          var key = b.getAttribute("data-full");
-          lbImg.src = "assets/img/" + key + "-" + current() + ".webp";
-          lbImg.alt = b.querySelector(".img-light").alt;
-          if (lb.showModal) lb.showModal(); else window.open(lbImg.src, "_blank");
+          if (lb.showModal) openFrom(b);
+          else window.open("assets/img/" + b.getAttribute("data-full") + "-" + current() + ".webp", "_blank");
         });
       });
-      lb.addEventListener("click", function (e) { if (e.target === lb) lb.close(); });
+      // Every way out (backdrop, the close button, Escape) shrinks it back into its card; focus returns to the card.
+      lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+      lb.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); closeLb(); });
+      lb.addEventListener("cancel", function (e) { e.preventDefault(); closeLb(); });
+      lb.addEventListener("close", function () { stopAll(); lbBusy = false; lb.style.transformOrigin = ""; });
 
       // Header border once scrolled.
       var header = document.querySelector(".site-header");
