@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207u">
+  <link rel="stylesheet" href="assets/style.css?v=20261207v">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -745,8 +745,8 @@
           var tf = "translate(" + px[N].toFixed(1) + "px," + (py[N] - L).toFixed(1) + "px) rotate(" + (-ang).toFixed(2) + "deg)";
           badge.style.transform = tf;
           var vx = (px[N + 1] - qx[N + 1]) / lastH, vy = (py[N + 1] - qy[N + 1]) / lastH;
-          var twT = Math.max(-38, Math.min(38, -vx * 0.013)), ptT = Math.max(-22, Math.min(22, vy * 0.01));
-          tw += (twT - tw) * 0.22; pt += (ptT - pt) * 0.22;
+          var twT = Math.max(-62, Math.min(62, -vx * 0.024)), ptT = Math.max(-48, Math.min(48, vy * 0.02 + Math.abs(vx) * 0.006));
+          tw += (twT - tw) * 0.18; pt += (ptT - pt) * 0.18;
           if (Math.abs(tw) < 0.05 && !twT) tw = 0;
           if (Math.abs(pt) < 0.05 && !ptT) pt = 0;
           paintCard();
