@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207q">
+  <link rel="stylesheet" href="assets/style.css?v=20261207r">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -500,11 +500,25 @@
       sync();
       requestAnimationFrame(function () { root.classList.add("theme-ready"); });
 
-      btn.addEventListener("click", function () {
-        var next = current() === "dark" ? "light" : "dark";
+      // The theme switch is one 200ms crossfade (DESIGN.md): every element's own transition is off for the frame
+      // the theme flips, and a View Transition fades one picture of the page into the next, so the background,
+      // text and borders change together. Reduced motion, a hidden tab or no View Transitions: an instant switch.
+      // Quick clicks toggle from the theme the last click asked for, since the flip lands a frame later.
+      var want = null;
+      function apply(next) {
         root.setAttribute("data-theme", next);
         try { localStorage.setItem("theme", next); } catch (e) {}
         sync();
+      }
+      btn.addEventListener("click", function () {
+        var next = (want || current()) === "dark" ? "light" : "dark";
+        want = next;
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!document.startViewTransition || calm || document.hidden) { apply(next); want = null; return; }
+        root.classList.add("theme-switching");
+        var vt = document.startViewTransition(function () { apply(next); });
+        vt.finished.then(done, done);
+        function done() { if (want === next) { want = null; root.classList.remove("theme-switching"); } }
       });
       mq.addEventListener && mq.addEventListener("change", function () {
         var saved = null;
@@ -646,6 +660,8 @@
         var px = [], py = [], qx = [], qy = [], w = []; // positions, previous positions, inverse masses; 0..N rope, N+1 badge centre
         var L = 150, R = 180, seg = 25, reachL = 400, raf = 0, last = 0, settle = 0;
         var drag = null, moved = false, lastMove = 0, ROPE_C = 0.00004;
+        var bandMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+        function calmBand() { return !!(bandMQ && bandMQ.matches); }
         function rope() { return parseFloat(getComputedStyle(wrap).getPropertyValue("--rope")) || 150; }
         function reset() {
           L = rope(); R = badge.offsetHeight * 0.5 || 180;
@@ -689,9 +705,15 @@
             px[N] += ex * a * w[N] * s; py[N] += ey * a * w[N] * s;
             px[N + 1] += ex * b * w[N + 1] * s; py[N + 1] += ey * b * w[N + 1] * s;
           }
-          // The strap can stretch only so far.
+          // The strap can stretch only so far. Past its reach it gets progressively stiffer (rubber banding): while
+          // held, the clip follows the pointer with growing resistance and never more than 120px further; let go
+          // and it is pulled back inside. Under reduced motion it stops at the reach, as before.
           var dx = px[N], dy = py[N], d = Math.sqrt(dx * dx + dy * dy);
-          if (d > reachL) { px[N] *= reachL / d; py[N] *= reachL / d; }
+          if (d > reachL) {
+            var over = drag ? Math.max(0, Math.sqrt(drag.x * drag.x + drag.y * drag.y) - reachL) : 0;
+            var lim = calmBand() ? reachL : drag ? Math.min(d, reachL + (1 - 1 / (over * 0.55 / 120 + 1)) * 120) : reachL + (d - reachL) * 0.85;
+            px[N] *= lim / d; py[N] *= lim / d;
+          }
           link(N, N + 1, R, 0, h, false);
           // The header rule is a ceiling: a hard throw knocks the badge into it and it bounces off, losing most of
           // its speed, instead of flying off the top of the screen.
