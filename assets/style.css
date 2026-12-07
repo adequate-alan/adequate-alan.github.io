@@ -687,3 +687,106 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .social a { transition: color 0.1s ease, background-color 0.1s ease, border-color 0.1s ease; }
 .text-link, .contact-row .mail, footer a, .proof strong { transition: color 0.1s ease, text-decoration-color 0.1s ease; }
 .shot, .theme-ready .shot { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+
+/* Lanyard badge (Dec 7, inspired by an ID-badge hero Alan liked). The badge hangs from the header rule on a strap;
+   it can be dragged and swings back under simple pendulum physics (index.html script), and flips on click, Enter or
+   Space. Physics only runs while the user is playing with it; reduced motion hangs it still and flips at once.
+   Core capabilities moved from the hero column to a full-width band under the hero so the badge can have the column. */
+.hero { position: relative; }
+.hero-grid { align-items: start; }
+.lanyard {
+  --rope: 150px; --bw: 252px;
+  position: relative; margin-top: -72px; display: flex; flex-direction: column; align-items: center;
+}
+.strap {
+  position: absolute; left: 50%; top: 0; width: 30px; height: var(--rope); margin-left: -15px;
+  transform-origin: 50% 0; background: var(--green); border: 2px solid var(--line); border-top: 0;
+  overflow: hidden; z-index: 3; pointer-events: none;
+}
+.strap span {
+  position: absolute; left: 50%; top: 6px; white-space: nowrap; writing-mode: vertical-rl;
+  transform: translateX(-50%); font: 700 0.62rem/1 var(--mono); letter-spacing: 0.14em; color: var(--ink);
+}
+.badge {
+  position: relative; margin-top: var(--rope); width: var(--bw);
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: grab;
+  transform-origin: 50% 0; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 4;
+  perspective: 1100px; -webkit-tap-highlight-color: transparent;
+}
+.badge.dragging { cursor: grabbing; }
+.badge:focus-visible { outline: none; }
+.badge:focus-visible .badge-face { outline: 3px solid var(--yellow); outline-offset: 4px; }
+.badge-clip {
+  display: block; width: 44px; height: 22px; margin: -4px auto -6px; position: relative; z-index: 2;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 6px;
+}
+.badge-clip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 12px; margin-left: -7px; border: 2px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; }
+.badge-card {
+  display: grid; position: relative; transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(.16, 1, .3, 1);
+}
+.badge[aria-pressed="true"] .badge-card { transform: rotateY(180deg); }
+.badge-face {
+  grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 0 0 18px; border: 3px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 8px 8px 0 var(--line);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+}
+.badge-back { transform: rotateY(180deg); background: var(--green); color: var(--ink); }
+.badge-band {
+  align-self: stretch; display: flex; justify-content: space-between; position: relative;
+  height: 54px; padding: 0 14px 10px; align-items: flex-end; background: var(--yellow); color: var(--ink); border-bottom: 3px solid var(--line);
+  font: 700 0.64rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.badge-back .badge-band { background: var(--pink); }
+.badge-slot { position: absolute; left: 50%; top: 9px; width: 40px; height: 10px; margin-left: -20px; border-radius: 999px; background: var(--bg); border: 2px solid var(--line); }
+.badge-photo {
+  width: 150px; height: 150px; margin-top: 10px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--line); box-shadow: 5px 5px 0 var(--pink); background: var(--bg); pointer-events: none;
+}
+.badge-name { margin-top: 4px; font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 2.3rem; line-height: 0.9; }
+.badge-role { padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; background: var(--blue); color: var(--ink); font: 700 0.66rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.badge-meta { display: flex; gap: 14px; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
+.badge-code {
+  width: 150px; height: 22px; margin-top: 2px;
+  background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 7px, transparent 7px 9px, var(--text) 9px 10px, transparent 10px 13px);
+}
+.badge-big { margin-top: 26px; font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 3.6rem; line-height: 0.86; }
+.badge-list { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; align-self: stretch; padding: 0 20px; }
+.badge-list span { padding: 8px 0; border-top: 2px solid var(--ink); font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+.badge-mail { margin-top: auto; padding: 8px 12px; background: var(--ink); color: #f4efe6; border-radius: 999px; font: 500 0.72rem/1 var(--mono); }
+.lanyard-hint {
+  margin-top: 30px; text-align: center;
+  font: 500 0.7rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.lanyard-hint::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--line); vertical-align: 0; }
+
+/* Core capabilities band: the same pink card, laid out across the page under the hero. */
+.hero > .wrap + .wrap { margin-top: 64px; }
+@media (min-width: 961px) {
+  .hero .ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.05fr); gap: 0 32px; padding: 26px 30px 26px; }
+  .hero .ledger-head { grid-column: 1 / -1; margin-bottom: 4px; }
+  .hero .caps { display: contents; }
+  .hero .caps li { border-bottom: 0; padding: 18px 0 0; }
+  .hero .proof { display: block; padding: 18px 0 0 28px; border-left: 2px solid var(--ink); align-self: stretch; }
+  .hero .proof-num { display: block; margin-bottom: 10px; }
+}
+@media (max-width: 960px) {
+  .lanyard { --rope: 64px; order: -1; margin-top: -56px; }
+  .hero-grid { gap: 28px; }
+  .hero > .wrap + .wrap { margin-top: 48px; }
+}
+@media (max-width: 520px) {
+  .lanyard { --rope: 44px; --bw: 216px; margin-top: -40px; }
+  .badge-photo { width: 116px; height: 116px; }
+  .lanyard-hint { margin-top: 24px; }
+  .badge-name { font-size: 2rem; }
+  .badge-big { font-size: 3.1rem; margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge { cursor: pointer; }
+  .hint-drag { display: none; }
+}
+@media print { .lanyard { display: none; } }
+.hint-tap { display: none; }
+@media (pointer: coarse) { .hint-click { display: none; } .hint-tap { display: inline; } }

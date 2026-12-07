@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261207f">
+  <link rel="stylesheet" href="assets/style.css?v=20261207g">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -120,6 +120,37 @@
           </dl>
         </div>
 
+        <!-- Lanyard badge (Dec 7): hangs from the header; drag it to swing, click or press Enter to flip.
+             Decorative copy of the hero facts, so the card faces are hidden from screen readers. -->
+        <div class="lanyard" id="lanyard">
+          <div class="strap" aria-hidden="true"><span>ALAN MUNIZ &middot; FINANCE &times; TECH &middot; ALAN MUNIZ &middot; FINANCE &times; TECH &middot;</span></div>
+          <button class="badge" type="button" id="badge" aria-pressed="false" aria-label="ID badge: Alan Muniz. Press to flip, arrow keys to swing.">
+            <span class="badge-clip" aria-hidden="true"></span>
+            <span class="badge-card" aria-hidden="true">
+              <span class="badge-face badge-front">
+                <span class="badge-band"><span class="badge-slot"></span><span>Portfolio pass</span><span>2026</span></span>
+                <img class="badge-photo" src="assets/img/alan-badge.webp" width="440" height="440" alt="" draggable="false" fetchpriority="high">
+                <span class="badge-name" translate="no">Alan Muniz</span>
+                <span class="badge-role">Finance &amp; Technology</span>
+                <span class="badge-meta"><span>UCF &rsquo;26</span><span>Orlando, FL</span></span>
+                <span class="badge-code"></span>
+              </span>
+              <span class="badge-face badge-back">
+                <span class="badge-band"><span class="badge-slot"></span><span>Status</span><span>Open</span></span>
+                <span class="badge-big">Let&rsquo;s<br>talk.</span>
+                <span class="badge-list">
+                  <span>Finance, CS minor</span>
+                  <span>3+ years in finance</span>
+                  <span>2 live applications</span>
+                </span>
+                <span class="badge-mail">al085086@ucf.edu</span>
+              </span>
+            </span>
+          </button>
+          <p class="lanyard-hint" aria-hidden="true"><span class="hint-drag">Drag the badge &middot; </span><span class="hint-click">Click</span><span class="hint-tap">Tap</span> to flip</p>
+        </div>
+      </div>
+      <div class="wrap">
         <aside class="ledger" aria-labelledby="ledger-h">
           <div class="ledger-head">
             <h2 id="ledger-h">Core capabilities</h2>
@@ -543,6 +574,93 @@
       lb.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); closeLb(); });
       lb.addEventListener("cancel", function (e) { e.preventDefault(); closeLb(); });
       lb.addEventListener("close", function () { stopAll(); lbBusy = false; lb.style.transformOrigin = ""; });
+
+      // Lanyard badge (Dec 7). The clip point hangs from the header on a strap of rest length L (CSS --rope).
+      // Dragging moves it (the strap stretches up to 1.7L); on release it falls back under gravity, the strap acts as
+      // a stiff spring when stretched, and the swing dies out within a couple of seconds. The loop only runs while
+      // something moves. A tap or Enter/Space flips the card; arrow keys give it a push. Reduced motion: no physics,
+      // no drag, the flip is instant (the global transition: none).
+      (function () {
+        var wrap = document.getElementById("lanyard");
+        var badge = document.getElementById("badge");
+        if (!wrap || !badge) return;
+        var strap = wrap.querySelector(".strap");
+        var x = 0, y = 0, vx = 0, vy = 0, L = 150, raf = 0, last = 0;
+        var drag = null, moved = false;
+        function rope() { return parseFloat(getComputedStyle(wrap).getPropertyValue("--rope")) || 150; }
+        function render() {
+          var d = Math.sqrt(x * x + y * y) || 1;
+          var a = Math.atan2(x, y) * 180 / Math.PI;
+          var tilt = Math.max(-14, Math.min(14, -vx * 0.012));
+          strap.style.height = d + "px";
+          strap.style.transform = "rotate(" + (-a).toFixed(2) + "deg)";
+          badge.style.transform = "translate(" + x.toFixed(1) + "px," + (y - L).toFixed(1) + "px) rotate(" + (-a + tilt).toFixed(2) + "deg)";
+        }
+        function reset() { L = rope(); x = 0; y = L; vx = vy = 0; render(); }
+        function step(dt) {
+          var g = 2600, k = 260, damp = 2.6;
+          var d = Math.sqrt(x * x + y * y) || 1, ux = x / d, uy = y / d;
+          var ax = 0, ay = g;
+          var L0 = L - g / k; // natural length, so the strap settles at exactly L under gravity
+          if (d > L0) { ax -= k * (d - L0) * ux; ay -= k * (d - L0) * uy; }
+          ax -= damp * vx; ay -= damp * vy;
+          vx += ax * dt; vy += ay * dt; x += vx * dt; y += vy * dt;
+          d = Math.sqrt(x * x + y * y) || 1;
+          if (d < L * 0.6) { var s = L * 0.6 / d; x *= s; y *= s; }
+          if (d > L * 1.8) { var t = L * 1.8 / d; x *= t; y *= t; vx *= 0.5; vy *= 0.5; }
+        }
+        function tick(now) {
+          raf = 0;
+          var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+          if (!drag) for (var i = 0; i < 6; i++) step(dt / 6);
+          render();
+          var still = !drag && Math.abs(vx) < 4 && Math.abs(vy) < 4 && Math.abs(x) < 0.6 && Math.abs(y - L) < 0.6;
+          if (still) { reset(); last = 0; } else raf = requestAnimationFrame(tick);
+        }
+        function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+        var box = null; // the strap anchor's box, read once per drag, not on every move
+        function local(e) { var r = box || wrap.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top }; }
+
+        badge.addEventListener("pointerdown", function (e) {
+          if (calm() || e.button !== 0) return;
+          box = wrap.getBoundingClientRect();
+          var p = local(e);
+          drag = { id: e.pointerId, ox: p.x - x, oy: p.y - y, px: p.x, py: p.y, t: performance.now(), sx: e.clientX, sy: e.clientY };
+          moved = false;
+          badge.setPointerCapture(e.pointerId);
+          badge.classList.add("dragging");
+          wake();
+        });
+        badge.addEventListener("pointermove", function (e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) moved = true;
+          var p = local(e), now = performance.now(), dt = Math.max(0.008, (now - drag.t) / 1000);
+          var nx = p.x - drag.ox, ny = p.y - drag.oy, d = Math.sqrt(nx * nx + ny * ny) || 1, max = L * 1.7;
+          if (d > max) { nx *= max / d; ny *= max / d; }
+          vx = 0.6 * vx + 0.4 * (nx - x) / dt; vy = 0.6 * vy + 0.4 * (ny - y) / dt;
+          x = nx; y = ny; drag.t = now;
+        });
+        function release(e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          drag = null; box = null; badge.classList.remove("dragging");
+          vx = Math.max(-2400, Math.min(2400, vx)); vy = Math.max(-2400, Math.min(2400, vy));
+          wake();
+        }
+        badge.addEventListener("pointerup", release);
+        badge.addEventListener("pointercancel", release);
+        badge.addEventListener("click", function () {
+          if (moved) { moved = false; return; }
+          badge.setAttribute("aria-pressed", badge.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        });
+        badge.addEventListener("keydown", function (e) {
+          if (calm() || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+          e.preventDefault();
+          vx += e.key === "ArrowLeft" ? -450 : 450;
+          wake();
+        });
+        window.addEventListener("resize", function () { if (!drag) reset(); });
+        reset();
+      })();
 
       // Header border once scrolled.
       var header = document.querySelector(".site-header");

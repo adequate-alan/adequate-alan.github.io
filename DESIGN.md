@@ -95,6 +95,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Lightbox:** the screenshot grows from the clicked card in 240ms `cubic-bezier(.16,1,.3,1)`, the backdrop fades over the same time, the close button settles 60ms later, and it closes back into the card in 170ms `cubic-bezier(.4,0,.2,1)`. Reduced motion: a 160ms fade in and 120ms fade out.
 - **Navigation**: the nav pill slides like the sliding selection above, and the mobile menu fades.
 - **Press:** the neo-brutal drop into the shadow is the only tactile effect.
+- **Lanyard badge (Dec 7, 2026):** the hero ID badge hangs from the header rule on a green strap. It is the one place where physics is allowed: dragging swings it and it settles under gravity in about two seconds (the "no bounce" rule covers interface feedback, not this toy). It moves only while someone plays with it, never on load or scroll. Click, tap, Enter or Space flips it (450ms `cubic-bezier(.16,1,.3,1)`); arrow keys push it. Reduced motion: it hangs still, cannot be dragged, and flips at once. The card faces repeat the hero facts and are hidden from screen readers; the button carries the label.
 - **Never:** staggered card reveals, scroll-triggered animations, parallax.
 
 ## UI checklist exceptions
