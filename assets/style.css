@@ -761,9 +761,11 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .badge-list { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; align-self: stretch; padding: 0 20px; }
 .badge-list span { padding: 8px 0; border-top: 2px solid var(--ink); font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
 .badge-mail { margin-top: auto; padding: 8px 12px; background: var(--ink); color: #f4efe6; border-radius: 999px; font: 500 0.72rem/1 var(--mono); }
+/* The hint sits above the badge's wall shadow (z-index 2 vs 1) in a stronger color, so the shadow passing over it
+   in dark mode can't swallow it (Alan, Dec 7). */
 .lanyard-hint {
-  margin-top: 30px; text-align: center;
-  font: 500 0.7rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  position: relative; z-index: 2; margin-top: 30px; text-align: center;
+  font: 700 0.7rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2);
 }
 .lanyard-hint::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--line); vertical-align: 0; }
 
