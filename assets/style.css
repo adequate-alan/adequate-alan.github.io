@@ -1078,7 +1078,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (max-width: 899px) {
   .about-text { display: contents; }
-  .about-grid > .about-text > p:first-child { order: 1; }
+  .about-grid > .about-text > p { order: 1; }
+  .about-grid > .about-text > p + p { margin-top: -10px; }
   .about-cards { order: 2; }
   .about-grid .about-actions { order: 3; margin-top: 8px; }
 }
