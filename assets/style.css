@@ -1064,7 +1064,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .about .about-body { max-width: 62em; }
 .about-grid { display: grid; gap: 26px; margin-top: 8px; }
 .about-text { display: flex; flex-direction: column; }
-.about-text .about-actions { margin-top: 36px; }
+.about-text .about-actions { margin-top: 26px; }
 .about-cards { display: grid; gap: 16px; align-content: start; }
 .about-origin { padding: 14px 18px 16px; border: 3px solid var(--line); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--line); background: var(--surface); }
 .about-body p.ao-label { margin: 0 0 8px; font: 700 0.72rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
@@ -1078,8 +1078,9 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (max-width: 899px) {
   .about-text { display: contents; }
-  .about-grid > .about-text > p { order: 1; }
-  .about-grid > .about-text > p + p { margin-top: -10px; }
+  .about-grid > .about-text > p:not(.about-close) { order: 1; }
+  .about-grid > .about-text > p + p:not(.about-close) { margin-top: -10px; }
   .about-cards { order: 2; }
-  .about-grid .about-actions { order: 3; margin-top: 8px; }
+  .about-grid p.about-close { order: 3; margin-top: 2px; }
+  .about-grid .about-actions { order: 4; margin-top: 0; }
 }
