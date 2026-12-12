@@ -1300,7 +1300,7 @@
       })();
 
       /* Project preview loops (Dec 7): a muted 18 s screen recording of each app plays in its browser frame
-         whenever 60% of the frame is in view, on every device and also under Reduce Motion (Alan: play without
+         whenever 60% of the frame is in view, on every device (under Reduce Motion only when Play is pressed, Dec 12) (Alan: play without
          hovering; like the typewriter and board, it has a pause control). The play/pause button keeps its choice. */
       (function () {
         function theme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
@@ -1310,7 +1310,9 @@
           btn.hidden = false;
           var chosen = null, inView = false;   // chosen: true / false once the button was used
           function load() { var want = v.dataset.src + theme() + ".webm"; if (v.getAttribute("src") !== want) { v.setAttribute("src", want); } }
-          function want() { return chosen !== null ? chosen : inView; }
+          // Reduce Motion (Dec 12, Alan: a static fallback): the thumbnail stays and nothing autoplays; Play still works.
+          var still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+          function want() { return chosen !== null ? chosen : inView && !still.matches; }
           function sync() {
             if (want()) { load(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); w.classList.add("vid-on"); }
             else { v.pause(); w.classList.remove("vid-on"); }
