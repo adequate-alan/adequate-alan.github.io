@@ -223,8 +223,8 @@
             <button class="shot" type="button" data-full="adequate" aria-label="Enlarge the Adequate screenshot">
               <span class="shot-bar">adequate-alan.github.io/adequate</span>
               <span class="shot-img">
-                <img class="img-light" src="assets/img/adequate-light.webp?v=20261209" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
-                <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261209" width="1920" height="1200" loading="lazy" alt="">
+                <img class="img-light" src="assets/img/adequate-light.webp?v=20261212" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
+                <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261212" width="1920" height="1200" loading="lazy" alt="">
                 <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/adequate-"></video>
               </span>
               <span class="shot-hint" aria-hidden="true">Enlarge</span>
@@ -283,8 +283,8 @@
             <button class="shot" type="button" data-full="draft" aria-label="Enlarge the Draft Assistant screenshot">
               <span class="shot-bar">adequate-alan.github.io/lol-drafting</span>
               <span class="shot-img">
-                <img class="img-light" src="assets/img/draft-light.webp?v=20261209" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
-                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261209" width="1920" height="1200" loading="lazy" alt="">
+                <img class="img-light" src="assets/img/draft-light.webp?v=20261212" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
+                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261212" width="1920" height="1200" loading="lazy" alt="">
                 <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/draft-"></video>
               </span>
               <span class="shot-hint" aria-hidden="true">Enlarge</span>
@@ -1300,7 +1300,7 @@
       })();
 
       /* Project preview loops (Dec 7): a muted 18 s screen recording of each app plays in its browser frame
-         whenever 60% of the frame is in view, on every device and also under Reduce Motion (Alan: play without
+         whenever 60% of the frame is in view, on every device (under Reduce Motion only when Play is pressed, Dec 12) (Alan: play without
          hovering; like the typewriter and board, it has a pause control). The play/pause button keeps its choice. */
       (function () {
         function theme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
@@ -1310,7 +1310,9 @@
           btn.hidden = false;
           var chosen = null, inView = false;   // chosen: true / false once the button was used
           function load() { var want = v.dataset.src + theme() + ".webm"; if (v.getAttribute("src") !== want) { v.setAttribute("src", want); } }
-          function want() { return chosen !== null ? chosen : inView; }
+          // Reduce Motion (Dec 12, Alan: a static fallback): the thumbnail stays and nothing autoplays; Play still works.
+          var still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+          function want() { return chosen !== null ? chosen : inView && !still.matches; }
           function sync() {
             if (want()) { load(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); w.classList.add("vid-on"); }
             else { v.pause(); w.classList.remove("vid-on"); }
