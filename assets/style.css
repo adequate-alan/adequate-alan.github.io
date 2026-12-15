@@ -1020,6 +1020,13 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .vid-toggle[aria-pressed="true"] .ic-pause { display: block; }
 .vid-toggle[aria-pressed="true"] .ic-play { display: none; }
 .vid-toggle:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* Extend phone hit areas without resizing the painted buttons. Keep preview padding inside the card. */
+@media (max-width: 600px), (pointer: coarse) {
+  .lb-close { position: relative; }
+  .lb-close::after, .vid-toggle::after { content: ""; position: absolute; }
+  .lb-close::after { inset: -6px; } /* 32px padding box + 12px = 44px */
+  .vid-toggle::after { inset: -8px -10px -12px; } /* 24px padding box + 20px = 44px */
+}
 @media (prefers-reduced-motion: reduce) { .shot-img .shot-vid { transition: opacity 0.12s linear; } }
 
 /* Dec 7: Financial Analytics variance split */
@@ -1117,3 +1124,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .tomb .tomb-label { margin-top: 6px; font: 700 0.72rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .tomb .tomb-text { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 0.95rem; line-height: 1.45; }
 @media (max-width: 640px) { .tomb-grid { grid-template-columns: minmax(0, 1fr); } .fx-card { padding: 18px 18px 20px; } }
+
+/* The finance shortcut stays beside the badge on the opening screen at every width. */
+.hero-finance-link { min-height: 44px; }
+@media print { .hero-finance-link { display: none; } }
