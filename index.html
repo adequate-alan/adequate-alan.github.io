@@ -284,9 +284,9 @@
             <button class="shot" type="button" data-full="draft" aria-label="Enlarge the Draft Assistant screenshot">
               <span class="shot-bar">adequate-alan.github.io/lol-drafting</span>
               <span class="shot-img">
-                <img class="img-light" src="assets/img/draft-light.webp?v=20261212" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
-                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261212" width="1920" height="1200" loading="lazy" alt="">
-                <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/draft-"></video>
+                <img class="img-light" src="assets/img/draft-light.webp?v=20261215" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
+                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261215" width="1920" height="1200" loading="lazy" alt="">
+                <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/draft-" data-version="20261215"></video>
               </span>
               <span class="shot-hint" aria-hidden="true">Enlarge</span>
             </button>
@@ -1310,7 +1310,8 @@
           if (!v || !v.canPlayType || !v.canPlayType('video/webm; codecs="vp9"')) return;
           btn.hidden = false;
           var chosen = null, inView = false;   // chosen: true / false once the button was used
-          function load() { var want = v.dataset.src + theme() + ".webm"; if (v.getAttribute("src") !== want) { v.setAttribute("src", want); } }
+          function previewURL() { return v.dataset.src + theme() + ".webm" + (v.dataset.version ? "?v=" + v.dataset.version : ""); }
+          function load() { var want = previewURL(); if (v.getAttribute("src") !== want) { v.setAttribute("src", want); } }
           function want() { return chosen !== null ? chosen : inView; }
           function sync() {
             if (want()) { load(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); w.classList.add("vid-on"); }
@@ -1321,7 +1322,7 @@
           }
           btn.addEventListener("click", function () { chosen = !w.classList.contains("vid-on"); sync(); });
           if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].intersectionRatio >= 0.6; sync(); }, { threshold: [0, 0.6, 1] }).observe(w);
-          new MutationObserver(function () { if (v.getAttribute("src")) { var t = v.currentTime, playing = !v.paused; v.setAttribute("src", v.dataset.src + theme() + ".webm"); v.currentTime = t; if (playing) v.play().catch(function () {}); } })
+          new MutationObserver(function () { if (v.getAttribute("src")) { var t = v.currentTime, playing = !v.paused; v.setAttribute("src", previewURL()); v.currentTime = t; if (playing) v.play().catch(function () {}); } })
             .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         });
       })();
