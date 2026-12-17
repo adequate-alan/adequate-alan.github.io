@@ -1020,6 +1020,10 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .vid-toggle[aria-pressed="true"] .ic-pause { display: block; }
 .vid-toggle[aria-pressed="true"] .ic-play { display: none; }
 .vid-toggle:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* Dec 17: autoplay refused (iPhone Low Power Mode, data saver): the button says what it does */
+.vid-toggle .vid-label { display: none; }
+.shot-wrap.vid-blocked .vid-toggle { width: auto; height: 28px; padding: 0 11px 0 9px; grid-auto-flow: column; gap: 6px; }
+.shot-wrap.vid-blocked .vid-toggle .vid-label { display: block; font: 700 0.7rem/1 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 /* Extend phone hit areas without resizing the painted buttons. Keep preview padding inside the card. */
 @media (max-width: 600px), (pointer: coarse) {
   .lb-close { position: relative; }
