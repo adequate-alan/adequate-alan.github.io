@@ -1162,7 +1162,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .social a::after { inset: -4px; }
   .brand::after, .bt-chips button::after { inset: -11px 0; }
   .built > summary::before { inset: -7px 0 -8px; }
-  .scr-pause { z-index: 1; } /* above the screen button, which would take the lower half of the area */
+  .scr-pause, .btn-demo { z-index: 1; } /* above the neighbours, whose own areas would cut into these */
   .scr-pause::after, .tw-toggle::before { inset: -9px; }
   footer a::after { inset: -13px 0; }
 }
