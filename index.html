@@ -23,19 +23,24 @@
   <meta name="theme-color" content="#f3ede1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     (function () {
       try {
         var t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+          // The browser bar follows the chosen theme, not only the system one.
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === "dark" ? "#121212" : "#f3ede1"; });
+        }
       } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261222">
+  <link rel="stylesheet" href="assets/style.css?v=20261222b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -222,7 +227,7 @@
         <article class="project pa-green" aria-labelledby="p-adequate">
           <div class="shot-wrap">
             <button class="shot" type="button" data-full="adequate" aria-label="Enlarge the Adequate screenshot">
-              <span class="shot-bar">adequate-alan.github.io/adequate</span>
+              <span class="shot-bar"><span class="shot-url"><span class="shot-host">adequate-alan.github.io</span>/adequate</span></span>
               <span class="shot-img">
                 <img class="img-light" src="assets/img/adequate-light.webp?v=20261218" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
                 <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261218" width="1920" height="1200" loading="lazy" alt="">
@@ -282,7 +287,7 @@
         <article class="project pa-blue" aria-labelledby="p-draft">
           <div class="shot-wrap">
             <button class="shot" type="button" data-full="draft" aria-label="Enlarge the Draft Assistant screenshot">
-              <span class="shot-bar">adequate-alan.github.io/lol-drafting</span>
+              <span class="shot-bar"><span class="shot-url"><span class="shot-host">adequate-alan.github.io</span>/lol-drafting</span></span>
               <span class="shot-img">
                 <img class="img-light" src="assets/img/draft-light.webp?v=20261217" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
                 <img class="img-dark" src="assets/img/draft-dark.webp?v=20261217" width="1920" height="1200" loading="lazy" alt="">
@@ -331,36 +336,51 @@
             <div class="fa-lines" hidden>
               <p class="bt-key" aria-hidden="true"><i class="k-vol"></i>Volume effect<i class="k-rate"></i>Rate effect</p>
                 <div class="fa-row" role="img" aria-label="Electrical and Lighting: volume effect minus $180K, rate effect +$4K, total minus $177K">
-                  <span class="fa-l">Electrical &amp; Lighting</span>
+                  <span class="fa-l" title="Electrical &amp; Lighting">Electrical &amp; Lighting</span>
                   <span class="bt-bars"><span class="bar fa-vol"><i style="width:85.7%"></i></span><span class="bar fa-rate"><i style="width:1.9%"></i></span></span>
                   <span class="bt-v">&minus;$180K &middot; +$4K</span><span class="bt-d">&minus;$177K</span>
                 </div>
                 <div class="fa-row" role="img" aria-label="Fasteners and Hardware: volume effect minus $210K, rate effect +$28K, total minus $182K">
-                  <span class="fa-l">Fasteners &amp; Hardware</span>
+                  <span class="fa-l" title="Fasteners &amp; Hardware">Fasteners &amp; Hardware</span>
                   <span class="bt-bars"><span class="bar fa-vol"><i style="width:100.0%"></i></span><span class="bar fa-rate"><i style="width:13.3%"></i></span></span>
                   <span class="bt-v">&minus;$210K &middot; +$28K</span><span class="bt-d">&minus;$182K</span>
                 </div>
                 <div class="fa-row" role="img" aria-label="Safety and PPE: volume effect minus $91K, rate effect minus $8K, total minus $100K">
-                  <span class="fa-l">Safety &amp; PPE</span>
+                  <span class="fa-l" title="Safety &amp; PPE">Safety &amp; PPE</span>
                   <span class="bt-bars"><span class="bar fa-vol"><i style="width:43.3%"></i></span><span class="bar fa-rate"><i style="width:3.8%"></i></span></span>
                   <span class="bt-v">&minus;$91K &middot; &minus;$8K</span><span class="bt-d">&minus;$100K</span>
                 </div>
               <p class="fa-note">Budget $16.11M &rarr; actual $15.65M. Every line missed on volume; only Safety &amp; PPE also lost margin.</p>
             </div>
-            <svg viewBox="0 0 480 176" role="img" aria-labelledby="fa-chart-t">
-              <title id="fa-chart-t">Gross profit variance bridge for FY2025: volume effect minus $481K, rate effect plus $23K, total variance minus $459K.</title>
-              <line class="axis" x1="460" y1="8" x2="460" y2="170"/>
-              <text x="0" y="26">Volume</text><text class="v" x="0" y="44">&minus;$481K</text>
-              <rect class="bar-neg" x="113.5" y="18" width="346.5" height="22"/>
-              <line class="conn" x1="113.5" y1="40" x2="113.5" y2="74"/>
-              <text x="0" y="82">Rate</text><text class="v" x="0" y="100">+$23K</text>
-              <rect class="bar-pos" x="113.5" y="74" width="16.3" height="22"/>
-              <line class="conn" x1="129.8" y1="96" x2="129.8" y2="130"/>
-              <text x="0" y="138">Total</text><text class="v" x="0" y="156">&minus;$459K</text>
-              <rect class="bar-total" x="129.8" y="130" width="330.2" height="22"/>
-              <text x="464" y="170" text-anchor="start" style="font-size:12px">0</text>
-            </svg>
-<pre aria-label="Excerpt from the SQL query behind this chart"><span class="k">SELECT</span> fiscal_year, product_line_name,
+            <div class="fa-bridge">
+              <svg class="fa-wide" viewBox="0 0 480 176" role="img" aria-labelledby="fa-chart-t">
+                <title id="fa-chart-t">Gross profit variance bridge for FY2025: volume effect minus $481K, rate effect plus $23K, total variance minus $459K.</title>
+                <line class="axis" x1="460" y1="8" x2="460" y2="170"/>
+                <text x="0" y="26">Volume</text><text class="v" x="0" y="44">&minus;$481K</text>
+                <rect class="bar-neg" x="113.5" y="18" width="346.5" height="22"/>
+                <line class="conn" x1="113.5" y1="40" x2="113.5" y2="74"/>
+                <text x="0" y="82">Rate</text><text class="v" x="0" y="100">+$23K</text>
+                <rect class="bar-pos" x="113.5" y="74" width="16.3" height="22"/>
+                <line class="conn" x1="129.8" y1="96" x2="129.8" y2="130"/>
+                <text x="0" y="138">Total</text><text class="v" x="0" y="156">&minus;$459K</text>
+                <rect class="bar-total" x="129.8" y="130" width="330.2" height="22"/>
+                <text x="464" y="170" text-anchor="start" style="font-size:12px">0</text>
+              </svg>
+              <svg class="fa-narrow" viewBox="0 0 320 206" role="img" aria-labelledby="fa-chart-sm-t">
+                <title id="fa-chart-sm-t">Gross profit variance bridge for FY2025: volume effect minus $481K, rate effect plus $23K, total variance minus $459K.</title>
+                <line class="axis" x1="308" y1="20" x2="308" y2="184"/>
+                <text x="18" y="16">Volume <tspan class="v" dx="6">&minus;$481K</tspan></text>
+                <rect class="bar-neg" x="18" y="24" width="290" height="22"/>
+                <line class="conn" x1="18" y1="46" x2="18" y2="88"/>
+                <text x="18" y="80" dx="8">Rate <tspan class="v" dx="6">+$23K</tspan></text>
+                <rect class="bar-pos" x="18" y="88" width="13.6" height="22"/>
+                <line class="conn" x1="31.6" y1="110" x2="31.6" y2="152"/>
+                <text x="31.6" y="144" dx="8">Total <tspan class="v" dx="6">&minus;$459K</tspan></text>
+                <rect class="bar-total" x="31.6" y="152" width="276.4" height="22"/>
+                <text x="308" y="202" text-anchor="middle">0</text>
+              </svg>
+            </div>
+<pre tabindex="0" role="region" aria-label="Excerpt from the SQL query behind this chart"><span class="k">SELECT</span> fiscal_year, product_line_name,
        (act_rev - bud_rev) * bud_gm  <span class="k">AS</span> volume_effect,
        (act_gm - bud_gm) * act_rev   <span class="k">AS</span> rate_effect
 <span class="k">FROM</span> gm</pre>
@@ -377,7 +397,7 @@
             </ul>
             <ul class="points">
               <li>A SQL star schema with 10 reporting views and 15 analysis queries: financial statements, budget vs. actual, AR aging, DSO and cash flow for a simulated $50M distributor.</li>
-              <li>Traced a $459K gross profit shortfall to lower sales volume (&minus;$481K), partially offset by stronger margins (+$23K).</li>
+              <li>Traced a $459K gross profit shortfall to lower sales volume <span class="nw">(&minus;$481K)</span>, partially offset by stronger margins <span class="nw">(+$23K)</span>.</li>
               <li>A Python pipeline with month-end close controls and a revenue forecast that averaged 2.1% error on held-out simulated FY2025 data versus 2.3% for the baseline. Benchmarked 15 financial ratios against 8 public distributors using SEC filings.</li>
             </ul>
             <details class="built">
@@ -608,6 +628,7 @@
         var dark = current() === "dark";
         root.setAttribute("data-theme", dark ? "dark" : "light");
         btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = dark ? "#121212" : "#f3ede1"; });
       }
       sync();
       requestAnimationFrame(function () { root.classList.add("theme-ready"); });
@@ -1268,8 +1289,8 @@
         function html(split) {
           return '<p class="bt-key" aria-hidden="true"><i class="k-base"></i>Season average<i class="k-model"></i>Adequate</p>' + D[split].map(function (r) {
             var pct = Math.round((1 - r[1] / r[2]) * 100);
-            return '<div class="bt-g" role="img" aria-label="' + r[0] + ': Adequate ' + f2(r[1]) + ' vs season average ' + f2(r[2]) + ', ' + pct + '% lower">' +
-              '<span class="bt-l">' + r[0] + '</span><span class="bt-bars"><span class="bar"><i style="width:' + (r[2] / MAX * 100).toFixed(1) + '%"></i></span>' +
+            return '<div class="bt-g' + (r[0].length > 9 ? ' bt-long' : '') + '" role="img" aria-label="' + r[0] + ': Adequate ' + f2(r[1]) + ' vs season average ' + f2(r[2]) + ', ' + pct + '% lower">' +
+              '<span class="bt-l" title="' + r[0] + '">' + r[0] + '</span><span class="bt-bars"><span class="bar"><i style="width:' + (r[2] / MAX * 100).toFixed(1) + '%"></i></span>' +
               '<span class="bar model"><i style="width:' + (r[1] / MAX * 100).toFixed(1) + '%"></i></span></span>' +
               '<span class="bt-v"><b>' + f2(r[1]) + '</b> vs ' + f2(r[2]) + '</span><span class="bt-d">&minus;' + pct + '%</span></div>';
           }).join("");
@@ -1383,7 +1404,7 @@
       (function () {
         var fig = document.querySelector(".fa-visual"); if (!fig) return;
         var chips = fig.querySelector(".fa-chips"); if (!chips) return;
-        var pill = chips.querySelector(".bt-pill"), btns = chips.querySelectorAll("button"), svg = fig.querySelector("svg"), lines = fig.querySelector(".fa-lines");
+        var pill = chips.querySelector(".bt-pill"), btns = chips.querySelectorAll("button"), bridge = fig.querySelector(".fa-bridge"), lines = fig.querySelector(".fa-lines");
         var reduce = matchMedia("(prefers-reduced-motion: reduce)");
         function place(b, anim) { pill.style.transition = anim && !reduce.matches ? "" : "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = "translateX(" + b.offsetLeft + "px)"; }
         function cur() { return chips.querySelector('[aria-pressed="true"]'); }
@@ -1393,7 +1414,7 @@
             btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
             place(b, true);
             var showLines = b.dataset.view === "lines";
-            lines.hidden = !showLines; svg.style.display = showLines ? "none" : "";
+            lines.hidden = !showLines; bridge.hidden = showLines;
             if (showLines && !reduce.matches) lines.querySelectorAll(".bar i").forEach(function (i) { i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" }); });
           });
         });
