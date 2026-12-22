@@ -599,7 +599,10 @@ footer a { color: var(--muted); }
 }
 .ledger-head { border-bottom: 2px solid var(--ink); }
 .ledger-head h2 { font-weight: 700; font-size: 0.78rem; color: var(--ink); }
-.caps li { border-bottom: 2px solid var(--rule); }
+/* The rule starts under the text (icon column plus gap), not under the icon. */
+.caps li { position: relative; border-bottom: 0; }
+.caps li::after { content: ""; position: absolute; left: 36px; right: 0; bottom: 0; height: 2px; background: var(--rule); }
+@media (min-width: 961px) { .caps li::after { display: none; } }
 .caps svg { color: var(--ink); }
 .caps h3 { font-size: 1.2rem; }
 .proof-num { font-size: 3.8rem; color: var(--ink); }
@@ -613,7 +616,7 @@ footer a { color: var(--muted); }
 .pa-green { --pa: var(--green); }
 .pa-blue { --pa: var(--blue); }
 .pa-yellow { --pa: var(--yellow); }
-.project { border-top: 2px dashed var(--rule); padding: 56px 0; }
+.project { border-top: 0; padding: 56px 0; }
 .shot, .fa-visual {
   border: 3px solid var(--line); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--pa, var(--line));
 }
@@ -640,6 +643,10 @@ footer a { color: var(--muted); }
 .fa-visual svg .bar-total { fill: var(--yellow); stroke: var(--line); stroke-width: 1.5; }
 .fa-visual pre { border-top: 2px solid var(--rule); }
 .lightbox { border: 3px solid var(--line); border-radius: var(--radius); }
+.lightbox img[hidden], .lb-msg[hidden] { display: none; }
+.lb-msg { display: grid; place-items: center; width: min(720px, 88vw); aspect-ratio: 16 / 10; padding: 56px 24px 24px; text-align: center; color: var(--text); }
+.notfound { min-height: 60vh; }
+.notfound .btn { margin-top: 12px; }
 
 /* Skills */
 .skills h3 { font-weight: 700; font-size: 0.74rem; color: var(--text); border-bottom: 2px solid var(--line); }
@@ -955,6 +962,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: hover) { .block:hover { background: var(--green); color: var(--ink); } }
 .block-cap { display: flex; align-items: center; gap: 8px; padding: 2px 4px 6px; font: 700 0.68rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); word-break: break-all; }
 .block-cap::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pink); }
+@media (max-width: 360px) { .block-cap { gap: 6px; letter-spacing: 0; } } /* the email stays on one line at 320px */
 .board-label { margin: 2px 4px 0 !important; text-align: right; font: 700 0.62rem/1 var(--mono) !important; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted) !important; }
 @media (prefers-reduced-motion: reduce) { .key:active, .block:active { transform: none; } }
 @media print { .board { display: none; } }
