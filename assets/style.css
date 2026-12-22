@@ -107,9 +107,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .skip-link {
   position: absolute; left: 16px; top: -60px; z-index: 100;
-  background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 4px; text-decoration: none;
+  background: #5fe0a0; color: #141414; padding: 8px 14px; border-radius: 4px; text-decoration: none;
 }
-.skip-link:focus { top: 12px; color: var(--accent-ink); }
+.skip-link:focus, .skip-link:hover { top: 12px; color: #141414; }
 
 /* ---------- Header ---------- */
 .site-header {
@@ -326,7 +326,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .fa-visual .sub { margin: 8px 0 0; font-size: 0.96rem; color: var(--text-2); }
 .fa-visual svg { display: block; width: 100%; height: auto; margin-top: var(--s-4); }
 .fa-visual svg text { font-family: var(--sans); font-size: 14px; fill: var(--muted); }
-.fa-visual svg text.v { font-family: var(--mono); font-size: 13px; }
+.fa-visual svg .v { font-family: var(--mono); font-size: 13px; }
 .fa-visual svg .v { fill: var(--text); }
 .fa-visual svg .bar-neg { fill: var(--neg); }
 .fa-visual svg .bar-pos { fill: var(--accent); }
@@ -625,6 +625,9 @@ footer a { color: var(--muted); }
 .shot:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--pa, var(--line)); border-color: var(--line); }
 .shot-bar { height: 38px; background: var(--pa); color: var(--ink); border-bottom: 3px solid var(--line); font-size: 0.74rem; font-weight: 700; }
 .shot-bar::before { background: var(--ink); box-shadow: 14px 0 0 var(--ink), 28px 0 0 var(--ink); }
+/* One line at every width: phones drop the host name, which the Live demo link still carries. */
+.shot-url { min-width: 0; margin-right: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .shot-host { display: none; } }
 .shot-hint { background: var(--ink); color: #f4efe6; border: 0; border-radius: 999px; font-size: 0.7rem; padding: 7px 12px; }
 .p-meta .state, .p-meta .state.pending {
   display: inline-block; padding: 6px 11px; border-radius: 999px; border: 2px solid var(--line);
@@ -964,7 +967,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 @media print { .board { display: none; } }
 /* Screen glitch layer and pause key (Dec 7). */
 .scr-main { position: relative; }
-.scr-fx { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; color: inherit; }
+/* A canvas is 300px wide until it is sized, which scrolled a 320px page sideways; the cap keeps it inside its screen. */
+.scr-fx { position: absolute; left: 0; top: 0; max-width: 100%; max-height: 100%; pointer-events: none; opacity: 0; color: inherit; }
 .scr-fxing .scr-big, .scr-fxing .scr-sub, .scr-mono .scr-big, .scr-mono .scr-sub { visibility: hidden; }
 .scr-pause { display: grid; place-items: center; width: 30px; height: 30px; margin: -8px 0; padding: 0; border: 2px solid currentColor; border-radius: 999px; background: none; color: inherit; cursor: pointer; opacity: 0.8; }
 .scr-pause svg { width: var(--icon-sm); height: var(--icon-sm); fill: currentColor; }
@@ -1006,13 +1010,21 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .bt-g { display: grid; grid-template-columns: 64px 1fr 96px 44px; align-items: center; gap: 12px; font-size: 0.86rem; color: var(--muted); }
 .bt-g + .bt-g { margin-top: var(--s-3); }
 .bt-l { color: var(--text); font-weight: 600; }
+/* Long row names go above their bars, two lines at most; the full name stays in the title and the row's label. */
+.bt-long { row-gap: 4px; }
+.bt-long .bt-l { grid-column: 1 / -1; grid-row: 1; }
+.bt-long .bt-bars { grid-column: 1 / 3; }
+.bt-long .bt-l, .fa-l { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.project h3, .role-head h3, .caps h3, .tomb p, .sk-card li { overflow-wrap: anywhere; }
+.nw { white-space: nowrap; }
 .bt-bars { display: grid; gap: 3px; }
 .bt-bars .bar { height: 9px; }
 .bt-bars .bar.model i { background: var(--pa, var(--accent)); }
 .bt-v { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bt-v b { color: var(--text); font-weight: 700; }
 .bt-d { text-align: right; font: 700 0.84rem/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .bt-g { grid-template-columns: 64px 1fr 44px; row-gap: 4px; } .bt-v { grid-column: 2; grid-row: 2; font-size: 0.78rem; } .bt-d { grid-column: 3; grid-row: 1; } }
+@media (max-width: 520px) { .bt-g { grid-template-columns: 64px 1fr 44px; row-gap: 4px; } .bt-v { grid-column: 2; grid-row: 2; font-size: 0.78rem; } .bt-d { grid-column: 3; grid-row: 1; }
+  .bt-long .bt-v { grid-column: 1 / 3; grid-row: 3; } .bt-long .bt-d { grid-row: 2; } }
 @media (prefers-reduced-motion: reduce) { .bt-pill { transition: none; } }
 .bt .bar-row { grid-template-columns: 116px 1fr 44px; }
 @media (max-width: 520px) { .bt .bar-row { grid-template-columns: 112px 1fr 40px; gap: 8px; white-space: nowrap; } }
@@ -1057,6 +1069,14 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .bt-key i.k-vol { background: var(--pink); }
 .bt-key i.k-rate { margin-left: 12px; background: var(--green); }
 .fa-note { margin-top: 14px; font-size: 0.84rem; color: var(--text-2); }
+/* Phones get a narrower drawing, so its values stay at 12px or more instead of shrinking with the wide one. */
+.fa-visual .fa-narrow { display: none; }
+@media (max-width: 520px) {
+  .fa-visual .fa-wide { display: none; }
+  .fa-visual .fa-narrow { display: block; }
+  .fa-visual .fa-narrow text, .fa-visual .fa-narrow text .v { font-size: 16px; }
+}
+@media (min-width: 421px) and (max-width: 520px) { .fa-visual .fa-narrow text, .fa-visual .fa-narrow text .v { font-size: 12px; } }
 @media (max-width: 520px) { .fa-row { grid-template-columns: 1fr 64px; row-gap: 4px; } .fa-row .bt-bars { grid-column: 1 / -1; grid-row: 2; } .fa-row .bt-v { grid-column: 1 / -1; grid-row: 3; font-size: 0.78rem; } .fa-row .bt-d { grid-column: 2; grid-row: 1; } }
 .fa-row .bt-v { text-align: right; }
 
