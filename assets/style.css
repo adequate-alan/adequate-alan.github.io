@@ -626,7 +626,7 @@ footer a { color: var(--muted); }
 .section, .contact, footer { border-top: 2px solid var(--line); }
 
 /* Projects */
-.pa-green { --pa: var(--green); }
+.pa-red { --pa: #ff5656; }
 .pa-blue { --pa: var(--blue); }
 .pa-yellow { --pa: var(--yellow); }
 .project { border-top: 0; padding: 56px 0; }
@@ -1210,25 +1210,20 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* Project shortcuts and career milestones */
+.work-head { margin-bottom: var(--s-5); }
 .work-guide {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
+  display: flex;
+  gap: var(--s-6);
   margin-bottom: var(--s-6);
+  border-block: 1px solid var(--rule);
 }
 .work-guide a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  gap: var(--s-3) var(--s-2);
-  padding: var(--card-pad);
-  border: 3px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm) var(--line);
-  background: var(--pa);
-  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  color: var(--text);
   text-decoration: none;
-  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .guide-title {
@@ -1239,9 +1234,9 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   letter-spacing: -0.025em;
   text-transform: uppercase;
 }
-.work-guide a > span + span { grid-column: 1 / -1; text-wrap: pretty; }
+.guide-title svg { background: var(--pa); color: var(--ink); padding: 5px; border-radius: 6px; box-sizing: content-box; }
 .work-guide svg, .journey svg { width: var(--icon-md); height: var(--icon-md); flex: none; }
-.guide-arrow { grid-area: 1 / 2; align-self: center; transform: rotate(90deg); }
+.guide-arrow { transform: rotate(90deg); }
 .journey { list-style: none; margin: 0; padding: 0; color: var(--text-2); }
 .journey li { position: relative; padding-left: var(--s-5); }
 .journey li + li { margin-top: var(--s-4); }
@@ -1269,8 +1264,9 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 }
 .work-guide a:active, .journey a:active { opacity: 0.8; }
 @media (max-width: 960px) {
-  .work-guide { grid-template-columns: minmax(0, 1fr); }
-  .work-guide a { gap: var(--s-2); padding: var(--s-4); }
+  .work-guide { flex-direction: column; gap: 0; }
+  .work-guide a { justify-content: space-between; min-height: 48px; }
+  .work-guide a + a { border-top: 1px solid var(--rule); }
 }
 @media (max-width: 520px) {
   .guide-title { font-size: 1.125rem; }
