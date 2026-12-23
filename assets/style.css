@@ -627,8 +627,8 @@ footer a { color: var(--muted); }
 
 /* Projects */
 .pa-red { --pa: #ff5656; }
-.pa-blue { --pa: var(--blue); }
-.pa-yellow { --pa: var(--yellow); }
+.pa-gold { --pa: #efb528; }
+.pa-white { --pa: #fff; }
 .project { border-top: 0; padding: 56px 0; }
 .shot, .fa-visual {
   border: 3px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg) var(--pa, var(--line));
@@ -1235,6 +1235,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   text-transform: uppercase;
 }
 .guide-title svg { background: var(--pa); color: var(--ink); padding: 5px; border-radius: 6px; box-sizing: content-box; }
+.pa-white .guide-title svg { box-shadow: inset 0 0 0 1px var(--ink); }
 .work-guide svg, .journey svg { width: var(--icon-md); height: var(--icon-md); flex: none; }
 .guide-arrow { transform: rotate(90deg); }
 .journey { list-style: none; margin: 0; padding: 0; color: var(--text-2); }
