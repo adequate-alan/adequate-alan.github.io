@@ -93,7 +93,7 @@
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
           <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
         </button>
-        <a class="btn btn-sm btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261220">Resume</a>
+        <a class="btn btn-sm btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261223">Resume</a>
         <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -134,7 +134,7 @@
           </div>
           <p class="intro">I'm a UCF finance graduate with a minor in computer science and three years of financial analysis experience. I'm interested in how finance, technology, and data can be used to solve problems, build better tools, and make more informed decisions.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261220"><svg aria-hidden="true"><use href="#i-doc"/></svg>View resume</a>
+            <a class="btn btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261223"><svg aria-hidden="true"><use href="#i-doc"/></svg>View resume</a>
             <a class="text-link" href="#work">Explore projects <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
             <div class="social">
               <a href="https://www.linkedin.com/in/alanvallsmuniz" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
@@ -205,8 +205,8 @@
             </li>
           </ul>
           <a class="proof" href="#case-adequate">
-            <span class="proof-num">16%</span>
-            <span class="proof-text"><strong>Reduction in forecast error</strong><span>Validated through 2,108 out-of-sample predictions in my fantasy football analytics project.</span></span>
+            <span class="proof-num">18%</span>
+            <span class="proof-text"><strong>Reduction in forecast error</strong><span>Versus a season-average baseline, across 2,107 backtested fantasy football forecasts.</span></span>
           </a>
         </aside>
       </div>
@@ -259,8 +259,8 @@
             <h3 id="p-adequate">Adequate</h3>
             <p class="tagline">Valuation, forecasting and market analysis</p>
             <ul class="results" aria-label="Key figures">
-              <li><span class="num">16%</span><span>lower forecast error than a season-average baseline</span></li>
-              <li><span class="num">2,108</span><span>cases in an out-of-sample backtest</span></li>
+              <li><span class="num">18%</span><span>lower mean absolute error than a season-average baseline</span></li>
+              <li><span class="num">2,107</span><span>backtested forecasts from seasons not used for tuning</span></li>
               <li><span class="num">5</span><span>external data sources combined and refreshed on a schedule</span></li>
             </ul>
             <div class="chart in-project bt" id="bt">
@@ -270,21 +270,21 @@
                   <span class="bt-pill" aria-hidden="true"></span>
                   <button type="button" aria-pressed="true" data-split="all">All</button>
                   <button type="button" aria-pressed="false" data-split="pos">By position</button>
-                  <button type="button" aria-pressed="false" data-split="week">By week</button>
+                  <button type="button" aria-pressed="false" data-split="season">By season</button>
                 </div>
               </div>
               <div class="bt-rows" id="bt-rows" aria-live="polite">
-                <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.86">
-                  <span>Season average</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.86</span>
+                <div class="bar-row" role="img" aria-label="Season-average baseline: mean absolute error 3.92">
+                  <span>Season average</span><span class="bar"><i style="width:100%"></i></span><span class="num">3.92</span>
                 </div>
-                <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.24">
-                  <span>Adequate</span><span class="bar"><i style="width:83.9%"></i></span><span class="num">3.24</span>
+                <div class="bar-row model" role="img" aria-label="Adequate model: mean absolute error 3.23">
+                  <span>Adequate</span><span class="bar"><i style="width:82.3%"></i></span><span class="num">3.23</span>
                 </div>
               </div>
-              <p class="chart-note">Mean absolute error in fantasy points per game, 2024&ndash;25 seasons, 2,108 cases &middot; Lower is better</p>
+              <p class="chart-note">Mean absolute error in rest-of-season fantasy points per game, 2,107 forecasts from 2023 and 2026 through Week 15 &middot; Lower is better</p>
             </div>
             <ul class="points">
-              <li>A statistical forecasting model, backtested without look-ahead data. It also ranks players better: rank correlation rose from 0.50 to 0.57.</li>
+              <li>A statistical forecasting model, backtested by replaying today&rsquo;s version. Its error was also 4.2% lower than a simple blend of this and last season&rsquo;s averages.</li>
               <li>A valuation engine that reprices assets under different rule sets and compares them with two external market-price sources.</li>
               <li>An automated pipeline that pulls from several APIs, with validation tests before every deployment.</li>
             </ul>
@@ -606,7 +606,7 @@
             <div class="board-blocks">
               <a class="block" href="mailto:alanmuniz11k@gmail.com">Email</a>
               <span class="block-cap">alanmuniz11k@gmail.com</span>
-              <a class="block" href="resume/Alan_Muniz_Resume.pdf?v=20261220">Resume</a>
+              <a class="block" href="resume/Alan_Muniz_Resume.pdf?v=20261223">Resume</a>
               <span class="block-cap">One page &middot; PDF</span>
             </div>
           </div>
@@ -1309,15 +1309,16 @@
       }
     })();
 
-      /* Adequate backtest explorer (Dec 7). Figures from ros_backtest.py run on Dec 7, 2026: mean absolute error in PPG,
-         model vs. season-average baseline, pooled over 2024-25 cutoff weeks 2-10 (2,108 cases). */
+      /* Adequate backtest explorer (Dec 7). Figures from the Dec 23, 2026 accuracy report (Adequate main 26d4113): mean
+         absolute error in rest-of-season PPG, model vs. season-average baseline, 2,107 forecasts replayed from 2023 and
+         2026 through Week 15, seasons not used for tuning. A replay of the current model, not saved live forecasts. */
       (function () {
         var box = document.getElementById("bt"); if (!box) return;
         var rows = document.getElementById("bt-rows"), pill = box.querySelector(".bt-pill"), btns = box.querySelectorAll(".bt-chips button");
         var D = {
-          all: [["All", 3.242, 3.856]],
-          pos: [["QB", 3.426, 4.318], ["RB", 3.238, 3.638], ["WR", 3.198, 3.858], ["TE", 3.134, 3.691]],
-          week: [["Week 2", 3.1953, 4.3109], ["Week 3", 3.100, 3.814], ["Week 4", 3.209, 3.834], ["Week 6", 3.254, 3.689], ["Week 8", 3.241, 3.684], ["Week 10", 3.454, 3.802]]
+          all: [["All", 3.230, 3.924]],
+          pos: [["QB", 3.608, 4.300], ["RB", 3.370, 3.893], ["WR", 2.996, 3.737], ["TE", 3.122, 4.043]],
+          season: [["2023", 3.304, 3.803], ["2026", 3.156, 4.046]]
         };
         var MAX = 4.4, reduce = matchMedia("(prefers-reduced-motion: reduce)");
         function f2(x) { return x.toFixed(2); }
