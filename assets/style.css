@@ -533,6 +533,10 @@ footer a { color: var(--muted); }
   letter-spacing: -0.045em;
 }
 .hero h1 { font-size: min(11.4cqi, 5rem); line-height: 1; }
+/* Hero readability (Dec 23): the tight tracking closed the gap between words ("DATAMEETS"), so the space is opened
+   while the letters keep their tracking. The intro uses the main text colour. */
+.hero h1 { word-spacing: 0.12em; }
+.hero .intro { color: var(--text); }
 .hero h1 em, .contact h2 em {
   font-style: normal; color: var(--ink); background: var(--yellow);
   padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
