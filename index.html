@@ -586,7 +586,7 @@
         <h2 id="contact-h">Let's <em>talk.</em></h2>
         <p>I'm open to full-time roles in finance, analytics and financial systems, remote or in the Orlando area.</p>
         <div class="board" id="board">
-          <div class="board-screen" data-skin="1">
+          <div class="board-screen" data-skin="0">
             <span class="scr-top"><span class="scr-batt" aria-hidden="true"></span><button type="button" class="scr-pause" id="scr-pause" aria-pressed="false" aria-label="Pause the screen"><svg aria-hidden="true" viewBox="0 0 12 12"><path class="ic-pause" d="M3 2h2v8H3zM7 2h2v8H7z"/><path class="ic-play" d="M3 2l7 4-7 4z"/></svg></button><span class="scr-sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
             <button type="button" class="scr-main" id="scr-main" aria-label="Change the screen colour">
               <span class="scr-big" id="scr-big">Orlando, FL</span>
@@ -1219,7 +1219,7 @@
         function setCh(n, user) { if (user) restart(); if (n !== ch || busy) go(n); }
         // Auto cycle while visible and not paused.
         function tick() { timer = 0; if (!paused && inView && !busy) go(ORDER[(ORDER.indexOf(ch) + 1) % ORDER.length]); restart(); }
-        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 2400); }
+        function restart() { clearTimeout(timer); timer = 0; if (!paused && inView) timer = setTimeout(tick, 2100); }
         fader.addEventListener("input", function () { setCh(+fader.value, true); });
         Array.prototype.forEach.call(document.querySelectorAll(".board [data-ch]"), function (b) { b.addEventListener("click", function () { setCh(+b.getAttribute("data-ch"), true); }); });
         main.addEventListener("click", function () {
