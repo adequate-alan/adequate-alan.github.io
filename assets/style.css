@@ -936,7 +936,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   background: var(--scr); color: var(--scr-ink); border: 3px solid var(--line); font: 700 0.72rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
-.board-screen[data-skin="1"] { --scr: #284bcc; --scr-ink: var(--yellow); }
+.board-screen[data-skin="1"] { --scr: #0077c0; --scr-ink: #fff; }
 .board-screen[data-skin="2"] { --scr: var(--pink); --scr-ink: var(--ink); }
 .scr-top, .scr-foot { display: flex; justify-content: space-between; align-items: center; }
 .scr-batt { width: 22px; height: 11px; border: 2px solid currentColor; border-radius: 2px; position: relative; }
