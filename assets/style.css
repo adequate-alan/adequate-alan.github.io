@@ -632,7 +632,7 @@ footer a { color: var(--muted); }
 .section, .contact, footer { border-top: 2px solid var(--line); }
 
 /* Projects */
-.pa-red, .h-red { --pa: #ff5656; }
+.pa-red, .h-red { --pa: #f57e7b; }
 .pa-gold { --pa: #efb528; }
 .pa-white { --pa: #fff; }
 .project { border-top: 0; padding: 56px 0; }
