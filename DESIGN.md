@@ -51,7 +51,7 @@ The tokens live in `assets/style.css`: the base layer first, then the "Neo theme
 A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour blocks, thick borders, hard offset shadows, condensed uppercase headings. **Dark is the signature theme**; light keeps the same blocks on cream. The audience is a nontechnical recruiter who skims: market Alan, not one project.
 
 - **One brutalist mode.** Colour blocks and hard shadows only. Never mix in soft shadows, gradients, glass, alpha borders or a second style.
-- **The blocks mean something.** Yellow marks the current nav item and highlighted words, except the hero headline highlight, which is pale coral (`--hero-mark`, #F57E7B) in the dark theme and yellow in light (Alan, Dec 23, 2026), green the primary action, pink callouts; each project card has its own accent (`pa-green`, `pa-blue`, `pa-yellow`).
+- **The blocks mean something.** Yellow marks the current nav item and highlighted words, the hero headline in both themes included (Alan, Dec 23, 2026), green the primary action, pink callouts; each project card has its own accent (`pa-green`, `pa-blue`, `pa-yellow`).
 - Explicitly rejected: staggered card reveals, scroll-triggered animation, parallax, buzzwords, exaggerated claims.
 
 ## Typography
