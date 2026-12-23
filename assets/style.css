@@ -603,6 +603,12 @@ footer a { color: var(--muted); }
 .facts { border-top: 2px solid var(--line); gap: 0 40px; }
 .facts dt { font-size: 3rem; line-height: 0.9; }
 .facts dd { font-size: 0.86rem; }
+/* Gold graduation cap beside UCF (Alan, Dec 23): a generic, decorative icon, not a university mark. It is centered on the
+   capitals and stays on their line; the narrowest phones get the 12px size so it keeps clear of the screen edge. */
+.facts dt:has(svg) { white-space: nowrap; }
+.facts dt svg { width: var(--icon-lg); height: var(--icon-lg); margin-left: var(--s-2); vertical-align: 5px; }
+@media (max-width: 640px) { .facts dt svg { width: var(--icon); height: var(--icon); margin-left: var(--s-1); } }
+@media (max-width: 359px) { .facts dt svg { width: var(--icon-sm); height: var(--icon-sm); vertical-align: 7px; } }
 
 /* Color-block panel (Core capabilities) */
 .ledger {
