@@ -476,6 +476,7 @@ footer a { color: var(--muted); }
   --green: #5fe0a0;
   --pink: #ff70ae;
   --yellow: #ffd23f;
+  --hero-mark: var(--yellow);
   --blue: #7ea6ff;
   --shot-shadow: none;
   --serif: "Archivo", "Arial Narrow", Impact, system-ui, sans-serif;
@@ -498,6 +499,7 @@ footer a { color: var(--muted); }
   --rule: #34322e;
   --rule-strong: #f4efe6;
   --line: #f4efe6;
+  --hero-mark: #f57e7b;
   --accent: #6ee7a8;
   --accent-hover: #93f0bf;
   --accent-ink: #141414;
@@ -514,6 +516,7 @@ footer a { color: var(--muted); }
     --rule: #34322e;
     --rule-strong: #f4efe6;
     --line: #f4efe6;
+    --hero-mark: #f57e7b;
     --accent: #6ee7a8;
     --accent-hover: #93f0bf;
     --accent-ink: #141414;
@@ -541,6 +544,7 @@ footer a { color: var(--muted); }
   font-style: normal; color: var(--ink); background: var(--yellow);
   padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+.hero h1 em { background: var(--hero-mark); }  /* pale coral in dark, yellow in light (Alan, Dec 23) */
 .contact h2 em { background: var(--pink); }
 .hero h1 .line + .line { margin-top: 0.08em; }
 .section-label { container-type: inline-size; }
