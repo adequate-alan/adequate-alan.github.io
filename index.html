@@ -40,7 +40,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261223k">
+  <link rel="stylesheet" href="assets/style.css?v=20261225a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -246,8 +246,8 @@
             <button class="shot" type="button" data-full="adequate" aria-label="Enlarge the Adequate screenshot">
               <span class="shot-bar"><span class="shot-url"><span class="shot-host">adequate-alan.github.io</span>/adequate</span></span>
               <span class="shot-img">
-                <img class="img-light" src="assets/img/adequate-light.webp?v=20261218" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
-                <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261218" width="1920" height="1200" loading="lazy" alt="">
+                <img class="img-light" src="assets/img/adequate-light.webp?v=20261218" srcset="assets/img/adequate-light-1200.webp?v=20261218 1200w, assets/img/adequate-light.webp?v=20261218 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1200" loading="lazy" alt="Adequate with a connected 12-team league (demo data): the AM PPR rankings board with player values, owners and the user's own players marked, beside panels for team power rank, biggest risers and fallers, and ranking insights versus the market.">
+                <img class="img-dark" src="assets/img/adequate-dark.webp?v=20261218" srcset="assets/img/adequate-dark-1200.webp?v=20261218 1200w, assets/img/adequate-dark.webp?v=20261218 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1200" loading="lazy" alt="">
                 <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/adequate-" data-types="mp4 webm" data-version="20261218"></video>
               </span>
               <span class="shot-hint" aria-hidden="true">Enlarge</span>
@@ -306,8 +306,8 @@
             <button class="shot" type="button" data-full="draft" aria-label="Enlarge the Draft Assistant screenshot">
               <span class="shot-bar"><span class="shot-url"><span class="shot-host">adequate-alan.github.io</span>/lol-drafting</span></span>
               <span class="shot-img">
-                <img class="img-light" src="assets/img/draft-light.webp?v=20261217" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
-                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261217" width="1920" height="1200" loading="lazy" alt="">
+                <img class="img-light" src="assets/img/draft-light.webp?v=20261217" srcset="assets/img/draft-light-1200.webp?v=20261217 1200w, assets/img/draft-light.webp?v=20261217 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1200" loading="lazy" alt="Draft Assistant draft room: team slots above a ranked list of champion recommendations with pick rates and presence statistics.">
+                <img class="img-dark" src="assets/img/draft-dark.webp?v=20261217" srcset="assets/img/draft-dark-1200.webp?v=20261217 1200w, assets/img/draft-dark.webp?v=20261217 1920w" sizes="(max-width: 960px) 92vw, 600px" width="1920" height="1200" loading="lazy" alt="">
                 <video class="shot-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/draft-" data-types="mp4 webm" data-version="20261217b"></video>
               </span>
               <span class="shot-hint" aria-hidden="true">Enlarge</span>
@@ -661,6 +661,23 @@
         root.setAttribute("data-theme", dark ? "dark" : "light");
         btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
         document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = dark ? "#121212" : "#f3ede1"; });
+        holdShots(dark ? "dark" : "light");
+      }
+      // Only the screenshot for the theme in use is downloaded (Dec 25: both were, which held up the fonts on a phone).
+      // On a theme switch the old one stays up until the new one is ready, so a card is never blank; if the new one
+      // fails, the old one simply stays.
+      function holdShots(theme) {
+        document.querySelectorAll(".shot-img").forEach(function (box) {
+          var next = box.querySelector(".img-" + theme), old = box.querySelector(".img-" + (theme === "dark" ? "light" : "dark"));
+          var hold = !next.naturalWidth && old.naturalWidth > 0;
+          box.classList.toggle("shot-hold", hold);
+          if (!hold || next.dataset.held) return;
+          next.dataset.held = "1";
+          next.addEventListener("load", function () {
+            var show = function () { if (current() === theme) box.classList.remove("shot-hold"); };
+            if (next.decode) next.decode().then(show, show); else show();
+          }, { once: true });
+        });
       }
       sync();
       requestAnimationFrame(function () { root.classList.add("theme-ready"); });
@@ -752,9 +769,15 @@
       function openFrom(card) {
         if (lbBusy || lb.open) return;
         lbBusy = true; lbFrom = card;
-        var key = card.getAttribute("data-full");
-        lbImg.src = "assets/img/" + key + "-" + current() + ".webp";
+        // It opens at once on the picture the card already shows, and the full-size file replaces it when it has
+        // arrived (Dec 25: the tap used to wait for that download).
+        var shown = card.querySelector(".img-" + current()), full = shown.src, quick = shown.naturalWidth > 0;
+        lbImg.src = quick ? shown.currentSrc : full;
         lbImg.alt = card.querySelector(".img-light").alt;
+        if (quick && shown.currentSrc !== full) {
+          var big = new Image(); big.src = full;
+          big.decode().then(function () { if (lbFrom === card && shown.src === full && lbImg.src === shown.currentSrc) lbImg.src = full; }, function () {});
+        }
         var ready = lbImg.decode ? lbImg.decode().catch(function () {}) : Promise.resolve();
         ready.then(function () {
           // A screenshot that failed keeps its 16:10 frame and says so, instead of collapsing to a strip of alt text.
@@ -1070,7 +1093,7 @@
           else { tw.classList.add("typing"); resume(); }
         });
         if ("IntersectionObserver" in window) {
-          new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) resume(); }).observe(h1);
+          new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; if (visible) resume(); }).observe(h1);
         }
         (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
       })();
@@ -1229,7 +1252,7 @@
           paused = !paused; pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
           pauseBtn.setAttribute("aria-label", paused ? "Play the screen" : "Pause the screen"); restart();
         });
-        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; restart(); }, { threshold: 0.4 }).observe(screen);
+        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; restart(); }, { threshold: 0.4 }).observe(screen);
         window.addEventListener("resize", function () { if (ch === 3 && !busy) { size(); render(srcB, 3); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.width, fx.height); ctx.drawImage(srcB, 0, 0); } });
         paintText(); setInterval(function () { if (!busy) paintText(); }, 15000);
       })();
@@ -1408,7 +1431,12 @@
           }
           function sync() {
             if (want() && !failed) play();
-            else { v.pause(); w.classList.remove("vid-on"); }
+            else {
+              v.pause(); w.classList.remove("vid-on");
+              // Scrolled past before it ever played: stop the download too (a menu jump to a later section used to pull
+              // in part of every recording on the way). One that has played keeps its place for the way back.
+              if (!v.currentTime && !(resume && resume.t) && v.getAttribute("src")) { resume = null; v.removeAttribute("src"); v.load(); }
+            }
             paint();
           }
           v.addEventListener("playing", function () { blocked = false; w.classList.add("vid-on"); paint(); });
@@ -1424,7 +1452,9 @@
             if (chosen) blocked = false;
             sync();                                       // v.play() runs inside this tap / key press
           });
-          if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].intersectionRatio >= 0.6; sync(); }, { threshold: [0, 0.6, 1] }).observe(w);
+          // The last entry is the current one: a fast scroll can report "in view" and "gone" together, and reading the first
+          // left a recording downloading and playing off screen (Dec 25).
+          if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].intersectionRatio >= 0.6; sync(); }, { threshold: [0, 0.6, 1] }).observe(w);
           else paint();
           new MutationObserver(function () {             // theme switch: same moment of the other theme's clip
             if (!v.getAttribute("src") || failed) return;
