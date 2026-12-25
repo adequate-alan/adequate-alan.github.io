@@ -111,7 +111,7 @@ async function visit(dir) {
 const all = { before: [], after: [] };
 for (let i = 0; i < runs; i++) for (const side of i % 2 ? ["after", "before"] : ["before", "after"]) { all[side].push(await visit(sides[side])); process.stderr.write(`${side} ${i + 1}/${runs}\n`); }
 if (arg("json")) await writeFile(arg("json"), JSON.stringify({ profile, theme, runs, all }, null, 1));
-const stat = (xs) => { const s = [...xs].sort((a, b) => a - b); return { mid: s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2, lo: s[0], hi: s.at(-1) }; };
+const stat = (xs) => { const s = xs.filter(Number.isFinite).sort((a, b) => a - b); return { mid: s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2, lo: s[0], hi: s.at(-1) }; };
 const show = (v, k) => (/CLS/.test(k) ? v.toFixed(3) : Math.round(v).toString());
 console.log(`${profile}, ${theme} theme, ${runs} runs a side: median (min to max)\n\n| Measure | Before | After | Change |\n|---|---|---|---|`);
 for (const k of Object.keys(all.before[0])) {

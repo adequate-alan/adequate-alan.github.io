@@ -1,6 +1,16 @@
 /* Alan Muniz portfolio. Plain CSS, no build step.
    Editorial minimalism: slate neutrals, one muted teal accent, serif display type. */
 
+/* Until Archivo arrives, headings use the device's own bold sans scaled to Archivo's width and height, so they wrap the same
+   way and the page doesn't move when the real font swaps in (Dec 25: opening #work directly shifted by a line). Nothing
+   downloads. One face per width in use; the ratios are measured from this page's headings. */
+@font-face { font-family: "Archivo Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 900; font-stretch: 100%; size-adjust: 110.5%; ascent-override: 79.5%; descent-override: 19.0%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 900; font-stretch: 75%; size-adjust: 88.2%; ascent-override: 99.5%; descent-override: 23.8%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 800; font-stretch: 87.5%; size-adjust: 93.2%; ascent-override: 94.2%; descent-override: 22.5%; line-gap-override: 0%; }
+
 :root {
   --bg: #f5f6f4;
   --surface: #fbfbfa;
@@ -483,7 +493,7 @@ footer a { color: var(--muted); }
   --blue: #7ea6ff;
   --shot-shadow: none;
   --serif: "Archivo", "Arial Narrow", Impact, system-ui, sans-serif;
-  --display: "Archivo", "Arial Narrow", Impact, system-ui, sans-serif;
+  --display: "Archivo", "Archivo Stand-in", "Arial Narrow", Impact, system-ui, sans-serif;
   --radius: 14px;
   /* Shared spacing, card and icon tokens (Dec 22, 18-point audit). Section gaps (64/88px), the badge and the contact
      board keep their own measurements. */

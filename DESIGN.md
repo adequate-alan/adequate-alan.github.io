@@ -56,7 +56,7 @@ A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour 
 
 ## Typography
 
-- Archivo (variable width) for display: 900 at 75% width, uppercase, for section titles; 800 at 87.5% for sub-heads. Inter for body copy. JetBrains Mono for small uppercase labels. Fonts are final unless Alan asks.
+- Archivo (variable width) for display: 900 at 75% width, uppercase, for section titles; 800 at 87.5% for sub-heads. Inter for body copy. JetBrains Mono for small uppercase labels. Fonts are final unless Alan asks. Until Archivo arrives, `Archivo Stand-in` (the device's own bold sans, scaled to Archivo's measured width) holds its place so headings don't rewrap (Dec 25, 2026).
 - Headings use `text-wrap: balance`, body copy `text-wrap: pretty`.
 
 ## Shapes and components

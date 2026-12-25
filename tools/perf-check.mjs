@@ -7,7 +7,7 @@ const dir = resolve(process.argv[2] ?? "."), wait = (ms) => new Promise((r) => s
 let bad = 0, count = 0;
 const ok = (pass, what, more = "") => { count++; if (!pass) bad++; console.log(`${pass ? "pass" : "FAIL"}  ${what}${more !== "" ? ` (${more})` : ""}`); };
 
-async function session({ width = 390, theme = "dark", link = {}, fail = [], init, motion = "no-preference" }, run) {
+async function session({ width = 390, theme = "dark", link = {}, fail = [], init, motion = "no-preference", path = "" }, run) {
   const phone = width < 700, { rtt, kbps, cpu, ...device } = PROFILES[phone ? "mobile" : "desktop"];
   const net = await network(dir, link); net.fail.push(...fail);
   const browser = await chromium.launch({ args: net.args, proxy: net.proxy });
@@ -16,7 +16,7 @@ async function session({ width = 390, theme = "dark", link = {}, fail = [], init
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-    await page.goto(`${SITE}/`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready.then(() => 0));
+    await page.goto(`${SITE}/${path}`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready.then(() => 0));
     await run({ page, files: (re) => [...new Set(net.log.map((r) => r.url.split("/").pop()))].filter((f) => re.test(f)), errors,
       show: (sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }), sel),
       toggle: () => page.evaluate(() => document.getElementById("theme-toggle").click()),
@@ -29,11 +29,17 @@ const CARD = "#case-adequate .shot-wrap", DRAFT = "#case-draft .shot-wrap";
 
 const checks = {
   async downloads() {
-    for (const [width, theme] of [[320, "dark"], [390, "light"], [430, "dark"], [1440, "light"], [1440, "dark"]]) await session({ width, theme }, async ({ page, files, show, until }) => {
+    // Phones on a slow link: a wrong-theme picture used to start loading before the theme was set.
+    for (const [width, theme] of [[320, "dark"], [390, "light"], [430, "dark"], [1440, "light"], [1440, "dark"]]) await session({ width, theme, link: width < 700 ? { rtt: 150, kbps: 1600 } : {} }, async ({ page, files, show, until }) => {
       for (const s of [CARD, DRAFT]) { await show(s); await until((a) => [...document.querySelectorAll(`${a} img`)].some((i) => i.complete && i.naturalWidth), s); }
       await wait(300); const got = files(/\.webp/).filter((f) => !/badge/.test(f));
       ok(got.length === 2 && got.every((f) => f.includes(`-${theme}-1200.`)), `${width}px ${theme}: one theme's screenshots, at 1200px`, got.map((f) => f.split("?")[0]).join(", "));
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(over <= 0, `${width}px ${theme}: no sideways scroll`, over);
+    });
+  },
+  async shift() {
+    await session({ width: 1440, theme: "light", link: { rtt: 40, kbps: 10000 }, path: "#work", init: () => { window.cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { cls += e.value; })).observe({ type: "layout-shift", buffered: true }); } }, async ({ page }) => {
+      await wait(1200); const v = await page.evaluate(() => cls); ok(v < 0.05, "opening #work directly on desktop doesn't shift when the fonts arrive", v.toFixed(3));
     });
   },
   async theme() {
