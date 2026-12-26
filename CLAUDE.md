@@ -14,5 +14,7 @@ change: it wins on look, content rules and motion, and its six-step design workf
   headlines and proper names may wrap. **"Selected Work" keeps its wording and styling, two lines on phones included**
   (Alan, Dec 22, 2026).
 - **Labels** are one or two words where the meaning survives.
+- **UI, copy or motion work:** use the `design-engineering` skill (`.claude/skills/design-engineering/SKILL.md`) while planning
+  and reviewing. `DESIGN.md` still wins.
 - **Before a UI PR:** run `/ui-lint` on the changed files, then its rendered UI pass, and attach before and after screenshots.
 - **Claims:** say exactly what was run. Emulated phones are not real devices; list what still needs one.
