@@ -1,6 +1,16 @@
 /* Alan Muniz portfolio. Plain CSS, no build step.
    Editorial minimalism: slate neutrals, one muted teal accent, serif display type. */
 
+/* Until Archivo arrives, headings use the device's own bold sans scaled to Archivo's width and height, so they wrap the same
+   way and the page doesn't move when the real font swaps in (Dec 25: opening #work directly shifted by a line). Nothing
+   downloads. One face per width in use; the ratios are measured from this page's headings. */
+@font-face { font-family: "Archivo Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 900; font-stretch: 100%; size-adjust: 110.5%; ascent-override: 79.5%; descent-override: 19.0%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 900; font-stretch: 75%; size-adjust: 88.2%; ascent-override: 99.5%; descent-override: 23.8%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 800; font-stretch: 87.5%; size-adjust: 93.2%; ascent-override: 94.2%; descent-override: 22.5%; line-gap-override: 0%; }
+
 :root {
   --bg: #f5f6f4;
   --surface: #fbfbfa;
@@ -277,10 +287,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 .shot-bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--rule); font: 0.82rem/1 var(--sans); color: var(--muted); }
 .shot-bar::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rule-strong); box-shadow: 14px 0 0 var(--rule-strong), 28px 0 0 var(--rule-strong); margin-right: 30px; }
 .shot-img { display: grid; }
-.shot-img img { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; transition: opacity 0.2s ease; }
-.shot-img .img-dark { opacity: 0; }
-:root[data-theme="dark"] .shot-img .img-light { opacity: 0; }
-:root[data-theme="dark"] .shot-img .img-dark { opacity: 1; }
+.shot-img img { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+/* display, not opacity: a lazy image that isn't displayed isn't downloaded, so a visitor gets one theme's screenshots.
+   .shot-hold keeps the old theme's picture up while the new one arrives (holdShots in index.html). */
+.shot-img .img-dark { display: none; }
+:root[data-theme="dark"] .shot-img .img-light { display: none; }
+:root[data-theme="dark"] .shot-img .img-dark { display: block; }
+:root[data-theme] .shot-img.shot-hold img { display: block; }
+:root[data-theme="light"] .shot-hold .img-light, :root[data-theme="dark"] .shot-hold .img-dark { opacity: 0; }
 .shot-hint {
   position: absolute; right: 12px; bottom: 12px; padding: 5px 10px; border-radius: 4px;
   font: 500 0.8rem/1 var(--sans); color: var(--text); background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -292,7 +306,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Lightbox */
 .lightbox { padding: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); max-width: min(1400px, 94vw); max-height: 92vh; overflow: auto; }
 .lightbox::backdrop { background: rgba(10, 14, 16, 0.72); }
-.lightbox img { display: block; width: 100%; height: auto; }
+.lightbox img { display: block; width: 1920px; max-width: 100%; height: auto; } /* the full file's size, so the smaller card picture it opens on fills the same frame */
 .lightbox form { position: sticky; top: 0; height: 0; display: flex; justify-content: flex-end; z-index: 1; }
 .lb-close { margin: 10px; background: var(--surface); }
 
@@ -479,7 +493,7 @@ footer a { color: var(--muted); }
   --blue: #7ea6ff;
   --shot-shadow: none;
   --serif: "Archivo", "Arial Narrow", Impact, system-ui, sans-serif;
-  --display: "Archivo", "Arial Narrow", Impact, system-ui, sans-serif;
+  --display: "Archivo", "Archivo Stand-in", "Arial Narrow", Impact, system-ui, sans-serif;
   --radius: 14px;
   /* Shared spacing, card and icon tokens (Dec 22, 18-point audit). Section gaps (64/88px), the badge and the contact
      board keep their own measurements. */
