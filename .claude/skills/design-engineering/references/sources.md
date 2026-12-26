@@ -22,7 +22,7 @@ Normative claims were checked against [WCAG 2.2](https://www.w3.org/TR/WCAG22/) 
 | P3 | I `polish.md`, `audit.md` | Also the source of the P0 to P3 report format |
 | C1, C2 | I `clarify.md` | The lightbox already has a failed-image message to match |
 | M1 | E `animate`, `remove-animations` | `DESIGN.md`: how often it is seen decides whether it moves |
-| M2 | E `animate` | Alan, Dec 26, 2026: don't animate keyboard actions. Limited to new motion because the lightbox is approved |
+| M2 | E `animate` | Emil's rule, carried into the scoped brief for this skill (Dec 26, 2026); not a correction Alan made himself. Limited to new motion because approved motion such as the lightbox already runs from the keyboard |
 | M3, M4, M5 | E `interrupt-ui` | Measured on this site: the phone menu sets `hidden` only after its exit, so a tap during it was lost |
 | M6 | E `gestures` | [SC 2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements), AA. The badge is the only drag here |
 | M7 | E `animation-performance` | Same rule as `DESIGN.md`; adds finding the cause first |
@@ -31,13 +31,13 @@ Normative claims were checked against [WCAG 2.2](https://www.w3.org/TR/WCAG22/) 
 | R2 | E `mobile-native`; W | [MDN `touch-action`](https://developer.mozilla.org/en-US/docs/Web/CSS/touch-action): `none` can block zoom |
 | R3 | E `mobile-native` | [MDN viewport units](https://developer.mozilla.org/en-US/docs/Web/CSS/length): dynamic units can resize content during scroll |
 | R4 | E `mobile-native` | [WebKit](https://webkit.org/blog/7929/designing-websites-for-iphone-x/): the browser insets the page itself unless `viewport-fit=cover` is set |
-| S1, S2 | E `fix-layout-shift` | Measured on this site: the desktop headline changed height when its web font arrived late |
+| S1, S2 | E `fix-layout-shift` | [web.dev on CLS](https://web.dev/articles/cls): the 500ms input window and which inputs count. Measured on this site: the desktop headline changed height when its web font arrived late |
 | S3 | E `break-ui`; I `harden.md` | Extends the long-name check in `/ui-lint` |
 | S4 | I `harden.md` | The site is plain HTML, so this only has to be kept |
 | A1 | W | [SC 2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name), A |
 | A2 | W | [SC 2.4.7](https://www.w3.org/TR/WCAG22/#focus-visible) and [2.4.11](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum), AA |
 | A3 | W; E `break-ui`; I `harden.md` | [SC 1.4.10](https://www.w3.org/TR/WCAG22/#reflow), [1.4.4](https://www.w3.org/TR/WCAG22/#resize-text) and [1.4.12](https://www.w3.org/TR/WCAG22/#text-spacing), AA |
-| A4 | W | [SC 2.5.8](https://www.w3.org/TR/WCAG22/#target-size-minimum), AA, 24px; [2.5.5](https://www.w3.org/TR/WCAG22/#target-size-enhanced), AAA, 44px |
+| A4 | W | [SC 2.5.8](https://www.w3.org/TR/WCAG22/#target-size-minimum), AA, 24px with five exceptions; [2.5.5](https://www.w3.org/TR/WCAG22/#target-size-enhanced), AAA, 44px |
 | A5 | None; added from WCAG | [SC 2.2.2](https://www.w3.org/TR/WCAG22/#pause-stop-hide), A |
 | A6 | W | [SC 1.4.1](https://www.w3.org/TR/WCAG22/#use-of-color), A; [4.1.3](https://www.w3.org/TR/WCAG22/#status-messages), AA |
 | Corrections | E `learn-taste` | Matches how `DESIGN.md` already records dated decisions |

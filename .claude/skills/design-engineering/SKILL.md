@@ -55,7 +55,9 @@ rules. A finding about one of these is reported, not fixed.
 ## S. Stability and bad conditions
 
 - **S1** Load cold and slow at 390 and 1440px. Text, images and fonts arriving late must not push content. Fix the cause
-  (reserved size, matching fallback) instead of hiding the shift. Movement a visitor asked for is not a shift.
+  (reserved size, matching fallback) instead of hiding the shift. Movement that a tap, click or key press is expected to cause, such as opening details, is
+  fine when it follows at once. Test everything else as unexpected, including content that lands late after an interaction.
+  The CLS metric skips only shifts within 500ms of such input, and scrolling or dragging doesn't count as input.
 - **S2** Check after-load changes too: swapped labels, opened details, dialogs, the scrollbar.
 - **S3** Break it with believable extremes: a 40-character name, one item, many items, a failed image, a failed video.
   Shortened text keeps its full value reachable.
@@ -67,8 +69,9 @@ rules. A finding about one of these is reported, not fixed.
 - **A2** Focus is visible, isn't covered by the header or dock, and appears at once.
 - **A3** Nothing is lost at 320px wide, at 200% zoom, or with a visitor's own text spacing (line 1.5, letter .12em, word
   .16em, paragraph 2em).
-- **A4** Touch targets stay 44px, this site's standard. WCAG AA asks for 24px with exceptions, so call a smaller target a
-  WCAG failure only below that.
+- **A4** Touch targets stay 44px, this site's standard. WCAG 2.2 AA (SC 2.5.8) asks for 24 by 24px. A target under 44px but at
+  least 24px misses only the site standard. Below 24px, check the exceptions before calling it a WCAG failure: enough
+  spacing around it, an equivalent control on the page, inline in text, sized by the browser, or essential.
 - **A5** Motion that starts by itself and runs over five seconds beside other content can be paused.
 - **A6** Meaning survives without colour and in forced colors. Status text that appears without focus is announced.
 
