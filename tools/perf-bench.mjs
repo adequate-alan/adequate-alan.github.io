@@ -5,6 +5,9 @@
 //   git worktree add /tmp/before origin/main
 //   node tools/perf-bench.mjs --before /tmp/before --after . --profile mobile --runs 5 [--theme dark] [--json out.json]
 //
+//   node tools/perf-bench.mjs --cold-warm [--after .] [--profile desktop] [--runs 5]
+// compares a first visit with a second one from the browser cache, on one copy of the site: load, then the first preview.
+//
 // Phone: 390x844 at 3x, 4x CPU slowdown, 150 ms round trip, 1.6 Mbps. Desktop: 1440x900, 40 ms, 10 Mbps. Interaction times
 // are lab timings from this machine, not real visitors' INP. Run nothing else at the same time.
 import { writeFile } from "node:fs/promises";
@@ -14,7 +17,9 @@ import { network, chromium, SITE, PROFILES } from "./perf-serve.mjs";
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const profile = arg("profile", "mobile"), runs = +arg("runs", 5), theme = arg("theme", "dark");
 const { rtt, kbps, cpu, ...device } = PROFILES[profile];
-const sides = { before: resolve(arg("before")), after: resolve(arg("after", ".")) };
+const coldWarm = process.argv.includes("--cold-warm");
+if (!coldWarm && !arg("before")) { console.error("Give --before <folder>, or --cold-warm to compare first and second visits."); process.exit(2); }
+const sides = coldWarm ? { site: resolve(arg("after", ".")) } : { before: resolve(arg("before")), after: resolve(arg("after", ".")) };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function watch() {
@@ -51,15 +56,30 @@ async function visit(dir) {
     const go = (sel) => page.evaluate((s) => { const e = document.querySelector(s); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 120, behavior: "instant" }); }, sel);
     const until = async (fn, a, ms = 15000) => { const r = await page.waitForFunction(fn, a, { timeout: ms, polling: "raf" }).catch(() => null); return r ? +(await r.jsonValue()) : NaN; };
 
+    // The first card comes into view; how long until its preview plays.
+    const firstPreview = async () => {
+      await page.evaluate(() => { window.__t = {}; const v = document.querySelector("#case-adequate .shot-vid");
+        v.parentNode.parentNode.parentNode.scrollIntoView({ block: "center", behavior: "instant" }); __t.seen = performance.now(); v.addEventListener("playing", () => { __t.play ??= performance.now() - __t.seen; }); });
+      return until(() => window.__t.play);
+    };
+
+    if (coldWarm) {
+      for (const tag of ["cold", "warm"]) {
+        await open(`${SITE}/`); await load(tag); m[`${tag} preview starts ms`] = await firstPreview();
+        // Let the recording finish, so the second visit has all of it.
+        await until(() => { const v = document.querySelector("#case-adequate .shot-vid"); return v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - 0.1 && 1; }); await wait(500);
+        m[`${tag} preview KB`] = kb("video"); await page.close();
+      }
+      return m;
+    }
+
     // 1. Home, cold and then warm.
     await open(`${SITE}/`); await load("cold");
     await page.close(); await open(`${SITE}/`); await load("warm");
 
     // 2. The Work link, then the first card's preview starts.
     const videos = () => [...seen.values()].filter((r) => kind(r.url) === "video").reduce((a, r) => a + r.bytes, 0) / 1024;
-    await page.evaluate(() => { window.__t = {}; const v = document.querySelector("#case-adequate .shot-vid");
-      v.parentNode.parentNode.parentNode.scrollIntoView({ block: "center", behavior: "instant" }); __t.seen = performance.now(); v.addEventListener("playing", () => { __t.play ??= performance.now() - __t.seen; }); });
-    m["preview starts ms"] = await until(() => window.__t.play);
+    m["preview starts ms"] = await firstPreview();
     // 3. Scroll it away and return: it resumes from where it was.
     await wait(300); await go("#experience"); await wait(500);
     await page.evaluate(() => { const v = document.querySelector("#case-adequate .shot-vid"); __t.back = 0; v.addEventListener("playing", () => { __t.back ||= performance.now() - __t.seen; });
@@ -108,15 +128,23 @@ async function visit(dir) {
   return m;
 }
 
-const all = { before: [], after: [] };
-for (let i = 0; i < runs; i++) for (const side of i % 2 ? ["after", "before"] : ["before", "after"]) { all[side].push(await visit(sides[side])); process.stderr.write(`${side} ${i + 1}/${runs}\n`); }
+const all = coldWarm ? { site: [] } : { before: [], after: [] };
+for (let i = 0; i < runs; i++) for (const side of coldWarm ? ["site"] : i % 2 ? ["after", "before"] : ["before", "after"]) { all[side].push(await visit(sides[side])); process.stderr.write(`${side} ${i + 1}/${runs}\n`); }
 if (arg("json")) await writeFile(arg("json"), JSON.stringify({ profile, theme, runs, all }, null, 1));
 const stat = (xs) => { const s = xs.filter(Number.isFinite).sort((a, b) => a - b); return { mid: s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2, lo: s[0], hi: s.at(-1) }; };
 const show = (v, k) => (/CLS/.test(k) ? v.toFixed(3) : Math.round(v).toString());
+const range = (s, k) => `${show(s.mid, k)} (${show(s.lo, k)} to ${show(s.hi, k)})`;
+if (coldWarm) {
+  console.log(`${profile}, ${theme} theme, ${runs} runs: median (min to max)\n\n| Measure | First visit | Second visit, cached |\n|---|---|---|`);
+  // "requests" is left out: Chrome also announces the ones it answers from its own cache. The KB rows show what was downloaded.
+  for (const k of Object.keys(all.site[0]).filter((k) => /^cold (?!requests)/.test(k) && typeof all.site[0][k] === "number").map((k) => k.slice(5)))
+    console.log(`| ${k} | ${["cold", "warm"].map((tag) => range(stat(all.site.map((r) => r[`${tag} ${k}`])), k)).join(" | ")} |`);
+  process.exit(0);
+}
 console.log(`${profile}, ${theme} theme, ${runs} runs a side: median (min to max)\n\n| Measure | Before | After | Change |\n|---|---|---|---|`);
 for (const k of Object.keys(all.before[0])) {
   if (typeof all.before[0][k] === "string") { console.log(`| ${k} | ${[...new Set(all.before.map((r) => r[k]))].join(" / ")} | ${[...new Set(all.after.map((r) => r[k]))].join(" / ")} | |`); continue; }
   const b = stat(all.before.map((r) => r[k])), a = stat(all.after.map((r) => r[k])), d = a.mid - b.mid;
   const overlap = a.lo <= b.hi && b.lo <= a.hi; // ranges that overlap are not a reliable difference
-  console.log(`| ${k} | ${show(b.mid, k)} (${show(b.lo, k)} to ${show(b.hi, k)}) | ${show(a.mid, k)} (${show(a.lo, k)} to ${show(a.hi, k)}) | ${show(d, k)}${b.mid ? ` (${((d / b.mid) * 100).toFixed(0)}%)` : ""}${overlap && Math.abs(d) > 1e-9 ? ", ranges overlap" : ""} |`);
+  console.log(`| ${k} | ${range(b, k)} | ${range(a, k)} | ${show(d, k)}${b.mid ? ` (${((d / b.mid) * 100).toFixed(0)}%)` : ""}${overlap && Math.abs(d) > 1e-9 ? ", ranges overlap" : ""} |`);
 }
