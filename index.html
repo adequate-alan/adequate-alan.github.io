@@ -95,7 +95,7 @@
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
           <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
         </button>
-        <a class="btn btn-sm btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261223">Resume</a>
+        <a class="btn btn-sm btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261226">Resume</a>
         <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -136,7 +136,7 @@
           </div>
           <p class="intro">I'm a UCF finance graduate with a minor in computer science and three years of financial analysis experience. I'm interested in how finance, technology, and data can be used to solve problems, build better tools, and make more informed decisions.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261223"><svg aria-hidden="true"><use href="#i-doc"/></svg>View resume</a>
+            <a class="btn btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261226"><svg aria-hidden="true"><use href="#i-doc"/></svg>View resume</a>
             <a class="text-link" href="#work">Explore projects <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
             <div class="social">
               <a href="https://www.linkedin.com/in/alanvallsmuniz" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
@@ -208,7 +208,7 @@
           </ul>
           <a class="proof" href="#case-adequate">
             <span class="proof-num">18%</span>
-            <span class="proof-text"><strong>Reduction in forecast error</strong><span>Versus a season-average baseline, across 2,107 backtested fantasy football forecasts.</span></span>
+            <span class="proof-text"><strong>Reduction in forecast error</strong><span>Versus a season-average baseline, across 2,107 fantasy football forecasts in a Dec 23, 2026 backtest.</span></span>
           </a>
         </aside>
       </div>
@@ -283,10 +283,10 @@
                   <span>Adequate</span><span class="bar"><i style="width:82.3%"></i></span><span class="num">3.23</span>
                 </div>
               </div>
-              <p class="chart-note">Mean absolute error in rest-of-season fantasy points per game, 2,107 forecasts from 2023 and 2026 through Week 15 &middot; Lower is better</p>
+              <p class="chart-note">Dec 23, 2026 backtest: mean absolute error in rest-of-season fantasy points per game, 2,107 forecasts from 2023 and 2026 through Week 15 &middot; Lower is better</p>
             </div>
             <ul class="points">
-              <li>A statistical forecasting model, backtested by replaying today&rsquo;s version. Its error was also 4.2% lower than a simple blend of this and last season&rsquo;s averages.</li>
+              <li>A statistical forecasting model. The Dec 23, 2026 backtest replayed that day&rsquo;s version, and its error was also 4.2% lower than a simple blend of this and last season&rsquo;s averages.</li>
               <li>A valuation engine that reprices assets under different rule sets and compares them with two external market-price sources.</li>
               <li>An automated pipeline that pulls from several APIs, with validation tests before every deployment.</li>
             </ul>
@@ -412,13 +412,13 @@
           </figure>
           <div>
             <ul class="results" aria-label="Key figures">
-              <li><span class="num">$459K</span><span>gross profit shortfall traced to its cause</span></li>
+              <li><span class="num">$459K</span><span>simulated gross profit shortfall traced to below-budget sales</span></li>
               <li><span class="num">13</span><span>automated close and data controls</span></li>
               <li><span class="num">19</span><span>automated tests passing on every update</span></li>
             </ul>
             <ul class="points">
               <li>A SQL star schema with 10 reporting views and 15 analysis queries: financial statements, budget vs. actual, AR aging, DSO and cash flow for a simulated $50M distributor.</li>
-              <li>Traced a $459K gross profit shortfall to lower sales volume <span class="nw">(&minus;$481K)</span>, partially offset by stronger margins <span class="nw">(+$23K)</span>.</li>
+              <li>Traced a $459K shortfall in simulated FY2025 gross profit to below-budget sales <span class="nw">(&minus;$481K)</span> using a SQL variance bridge; gross margin held slightly above budget <span class="nw">(+$23K)</span>.</li>
               <li>A Python pipeline with month-end close controls and a revenue forecast that averaged 2.1% error on held-out simulated FY2025 data versus 2.3% for the baseline. Benchmarked 15 financial ratios against 8 public distributors using SEC filings.</li>
             </ul>
             <details class="built">
@@ -451,10 +451,10 @@
           <p class="org">K&amp;K Tint, Miami, FL <span>· Hybrid · Automotive, residential and commercial window tinting</span></p>
           <ul class="points">
             <li><strong>Financial reporting.</strong> Tracked daily revenue and operating expenses in Excel for about 30 jobs a week, an estimated $390K in annualized revenue.</li>
-            <li><strong>Budget and variance analysis.</strong> Compared actuals with budgets and forecasts across 12 expense categories to explain variances and refine projections.</li>
-            <li><strong>Forecasting.</strong> Developed monthly revenue and expense forecasts using six months of historical performance and seasonal demand to support budgeting and resource allocation.</li>
-            <li><strong>Pricing and profitability.</strong> Evaluated pricing against costs for 3 service lines (tint packages, ceramic, windshield) and analyzed spending trends to assess profitability and identify cost-saving opportunities.</li>
-            <li><strong>Reporting to the owner.</strong> Presented financial results, spending trends and pricing recommendations directly to the owner to inform operational and financial decisions.</li>
+            <li><strong>Budget and variance analysis.</strong> Compared actual expenses with monthly budgets across 12 categories in Excel to explain variances, and checked past forecasts against results to refine later projections.</li>
+            <li><strong>Forecasting.</strong> Forecasted next month&rsquo;s revenue and expenses from six months of historical performance and seasonal demand to support the owner&rsquo;s budgeting and resource allocation.</li>
+            <li><strong>Pricing and profitability.</strong> Evaluated pricing against costs for 3 service lines (tint packages, ceramic, windshield) to assess profitability and recommended pricing adjustments to the owner.</li>
+            <li><strong>Reporting to the owner.</strong> Presented financial results, spending trends and projections directly to the owner to inform budget and spending decisions.</li>
           </ul>
         </article>
       </div>
@@ -513,9 +513,9 @@
             <div class="tomb-grid">
               <div class="tomb tomb-blue">
                 <p class="tomb-tag">Costco capstone &middot; 2026</p>
-                <p class="tomb-num">$100.6M</p>
-                <p class="tomb-label">Modeled NPV in revised capstone</p>
-                <p class="tomb-text">Evaluated a proposed $150 million Retail Media &amp; Insights platform at an 8.9% discount rate and tested how changes in key assumptions affected NPV.</p>
+                <p class="tomb-num">$150M</p>
+                <p class="tomb-label">Proposed retail-media platform</p>
+                <p class="tomb-text">Projected cash flows from Costco&rsquo;s 10-K filings and ran NPV analysis at an assigned 8.9% discount rate (WACC) on a team of five that recommended the platform. Ran sensitivity analysis to test how changes in key assumptions affected NPV.</p>
               </div>
               <div class="tomb tomb-pink">
                 <p class="tomb-tag">Apple vs. Microsoft &middot; 2025</p>
@@ -545,7 +545,7 @@
               <ol class="journey" aria-label="My journey">
                 <li>
                   <a href="#experience"><span><time datetime="2022-12">2022</time>–<time datetime="2026-01">2026</time></span>Financial analyst<svg aria-hidden="true"><use href="#i-up"/></svg></a>
-                  I tracked revenue and expenses in Excel, forecast the next month&rsquo;s revenue and explained why actual results differed from the budget.
+                  I tracked revenue and expenses in Excel, forecast both for the next month and explained why actual expenses differed from the budget.
                 </li>
                 <li>
                   <a href="#education"><time datetime="2026-05">May 2026</time>UCF graduate<svg aria-hidden="true"><use href="#i-up"/></svg></a>
@@ -608,7 +608,7 @@
             <div class="board-blocks">
               <a class="block" href="mailto:alanmuniz11k@gmail.com">Email</a>
               <span class="block-cap">alanmuniz11k@gmail.com</span>
-              <a class="block" href="resume/Alan_Muniz_Resume.pdf?v=20261223">Resume</a>
+              <a class="block" href="resume/Alan_Muniz_Resume.pdf?v=20261226">Resume</a>
               <span class="block-cap">One page &middot; PDF</span>
             </div>
           </div>
@@ -1336,7 +1336,7 @@
 
       /* Adequate backtest explorer (Dec 7). Figures from the Dec 23, 2026 accuracy report (Adequate main 26d4113): mean
          absolute error in rest-of-season PPG, model vs. season-average baseline, 2,107 forecasts replayed from 2023 and
-         2026 through Week 15, seasons not used for tuning. A replay of the current model, not saved live forecasts. */
+         2026 through Week 15, seasons not used for tuning. A replay of the model as of that day, not saved live forecasts. */
       (function () {
         var box = document.getElementById("bt"); if (!box) return;
         var rows = document.getElementById("bt-rows"), pill = box.querySelector(".bt-pill"), btns = box.querySelectorAll(".bt-chips button");
