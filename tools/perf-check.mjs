@@ -1,5 +1,7 @@
 // Regression check for the Dec 25, 2026 performance work: what is downloaded, the theme switch, the enlarged screenshot and
-// the preview recordings. Exit code 1 when something fails.   node tools/perf-check.mjs [folder, default .]
+// the preview recordings. Exit code 1 when something fails.   node tools/perf-check.mjs [folder, default .] [check names, default all]
+// Dec 26: early media loads, a visitor's own pause, focus return, reduced motion and the cached second visit. None of these passes
+// or fails on elapsed time. tools/perf-check-broken.mjs proves they catch what they are for.
 import { resolve } from "node:path";
 import { network, chromium, SITE, PROFILES } from "./perf-serve.mjs";
 
@@ -17,7 +19,7 @@ async function session({ width = 390, theme = "dark", link = {}, fail = [], init
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
     await page.goto(`${SITE}/${path}`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready.then(() => 0));
-    await run({ page, files: (re) => [...new Set(net.log.map((r) => r.url.split("/").pop()))].filter((f) => re.test(f)), errors,
+    await run({ page, ctx, net, files: (re) => [...new Set(net.log.map((r) => r.url.split("/").pop()))].filter((f) => re.test(f)), errors,
       show: (sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }), sel),
       toggle: () => page.evaluate(() => document.getElementById("theme-toggle").click()),
       until: (fn, a, ms = 6000) => page.waitForFunction(fn, a, { timeout: ms, polling: "raf" }).then(() => true, () => false) });
@@ -99,6 +101,92 @@ const checks = {
       ok(await page.evaluate((s) => document.querySelector(`${s} video`).paused, CARD), "entering and leaving reported together: the preview stays stopped");
     });
   },
+  async early() {
+    for (const [width, theme] of [[390, "light"], [1440, "dark"]]) await session({ width, theme }, async ({ page, files, show, until }) => {
+      const media = () => files(/\.(mp4|webm|pdf)|(adequate|draft)-(dark|light)\.webp/).map((f) => f.split("?")[0]);
+      await wait(1200); ok(!media().length, `${width}px: opening the page fetches no recording, full-size screenshot or resume`, media().join(", "));
+      await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight + r.height * 0.4, behavior: "instant" }); }, CARD); await wait(600);
+      ok(!media().length && await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top < innerHeight, CARD), `${width}px: a card less than 60% in view fetches no recording`, media().join(", "));
+      await show(CARD); const on = await until(playing, CARD); await wait(300);
+      ok(on && media().length === 1 && new RegExp(`^adequate-${theme}\\.(mp4|webm)$`).test(media()[0]), `${width}px: a card in view fetches its own recording only, in one theme and one format`, media().join(", "));
+    });
+  },
+  async choice() {
+    const state = (page) => page.evaluate((s) => { const v = document.querySelector(`${s} video`); return { paused: v.paused, t: v.currentTime, pressed: document.querySelector(`${s} .vid-toggle`).getAttribute("aria-pressed") }; }, CARD);
+    await session({ theme: "dark" }, async ({ page, show, toggle, until }) => {
+      await show(CARD); await until(playing, CARD); await wait(500);
+      const { t } = await state(page); await toggle();
+      const swapped = await until((s) => { const v = document.querySelector(`${s} video`); return /-light\./.test(v.currentSrc) && !v.paused && document.querySelector(s).classList.contains("vid-on"); }, CARD), after = await state(page);
+      ok(swapped && t > 0 && after.t >= t, "theme switch while playing: the other theme's recording goes on from the same place", `${t.toFixed(1)} s, then ${after.t.toFixed(1)} s`);
+      await page.focus(`${CARD} .vid-toggle`); await page.keyboard.press("Space"); await until((s) => document.querySelector(`${s} video`).paused, CARD);
+      await page.evaluate(() => document.getElementById("about").scrollIntoView({ behavior: "instant" })); await wait(400); await show(CARD); await wait(600);
+      const back = await state(page); ok(back.paused && back.pressed === "false", "paused by hand: it stays paused after scrolling away and back");
+    });
+    await session({ fail: [/\.(mp4|webm)/] }, async ({ page, net, show, until }) => {
+      await show(CARD); await until((s) => !document.querySelector(`${s} video`).getAttribute("src") && document.querySelector(`${s} .vid-toggle`).getAttribute("aria-pressed") === "false", CARD); await wait(400);
+      ok(net.log.some((r) => /\.webm/.test(r.url)) && await page.evaluate((s) => !document.querySelector(s).classList.contains("vid-on") && document.querySelector(`${s} .img-dark`).naturalWidth > 0, CARD) && (await state(page)).pressed === "false", "both recordings fail: the screenshot stays and the button offers Play");
+      net.fail.length = 0; await page.focus(`${CARD} .vid-toggle`); await page.keyboard.press("Enter"); ok(await until(playing, CARD), "pressing Play after a failure tries again and plays");
+    });
+  },
+  async focus() {
+    await session({ width: 1440 }, async ({ page, show, until }) => {
+      await show(DRAFT); await until((s) => document.querySelector(`${s} .img-dark`).naturalWidth, DRAFT);
+      const open = async () => { await page.focus(`${DRAFT} .shot`); await page.keyboard.press("Space"); return until(() => document.getElementById("lightbox").open); };
+      const returned = async () => await until(() => !document.getElementById("lightbox").open) && page.evaluate((s) => document.activeElement === document.querySelector(`${s} .shot`), DRAFT);
+      const inside = () => page.evaluate(() => { const a = document.activeElement; return a === document.body || document.getElementById("lightbox").contains(a); });
+      const opened = await open(), first = await page.evaluate(() => document.activeElement.classList.contains("lb-close")), kept = [];
+      for (let i = 0; i < 3; i++) { await page.keyboard.press("Tab"); kept.push(await inside()); }
+      ok(opened && first && kept.every(Boolean), "Space enlarges a screenshot: focus goes to Close and Tab never reaches the page behind");
+      await wait(350); await page.focus(".lb-close"); await page.keyboard.press("Enter"); ok(await returned(), "the Close button, by keyboard: focus returns to the card that opened it");
+      const again = await open(); await wait(350); await page.mouse.click(4, 450); ok(again && await returned(), "a click outside the picture closes it: focus returns to the card");
+    });
+    await session({}, async ({ page, until }) => {
+      await page.focus("#menu-toggle"); await page.keyboard.press("Enter"); const open = await until(() => !document.getElementById("mobile-nav").hidden); await page.keyboard.press("Tab");
+      const inMenu = await page.evaluate(() => document.getElementById("mobile-nav").contains(document.activeElement)); await page.keyboard.press("Escape");
+      ok(open && inMenu && await until(() => document.getElementById("mobile-nav").hidden) && await page.evaluate(() => document.activeElement.id === "menu-toggle"), "phone menu: Escape closes it from a link inside and focus returns to the menu button");
+    });
+  },
+  async motion() {
+    // Records everything that starts to move. The run without Reduce Motion shows that the recorder sees each one.
+    const init = () => {
+      window.moves = new Set(); window.fades = 0; const animate = Element.prototype.animate, start = document.startViewTransition;
+      const name = (e) => e.id || e.classList[0] || e.tagName.toLowerCase();
+      Element.prototype.animate = function (frames, o) { if (JSON.stringify(frames).match(/transform|clipPath|width|height/)) moves.add(name(this)); else fades++; return animate.call(this, frames, o); };
+      if (start) document.startViewTransition = function (f) { moves.add("theme"); return start.call(document, f); };
+      addEventListener("transitionrun", (e) => { if (/transform|translate|scale|rotate|width|height/.test(e.propertyName)) moves.add(name(e.target)); }, true);
+      addEventListener("animationstart", (e) => moves.add(e.animationName), true);
+    };
+    for (const motion of ["no-preference", "reduce"]) await session({ motion, init }, async ({ page, show, toggle, until }) => {
+      await show(CARD); const plays = await until(playing, CARD);
+      await page.focus(`${CARD} .shot`); await page.keyboard.press("Enter"); await until(() => document.getElementById("lightbox").open); await wait(350); await page.keyboard.press("Escape"); const shut = await until(() => !document.getElementById("lightbox").open);
+      const faded = await page.evaluate(() => fades); // the backdrop and, under Reduce Motion, the picture
+      for (const hidden of [false, true]) { await page.focus("#menu-toggle"); await page.keyboard.press("Enter"); await until((h) => document.getElementById("mobile-nav").hidden === h, hidden); }
+      await show("#bt"); await page.locator("[data-split=pos]").tap(); await wait(300); await toggle(); await wait(400);
+      const moved = (await page.evaluate(() => [...moves])).sort(), all = ["bt-pill", "lightbox", "mobile-nav", "theme"];
+      if (motion === "reduce") {
+        ok(shut && faded > 0 && !moved.length, "Reduce Motion: the enlarged screenshot only fades; menu, chart and theme switch without moving", moved.join(", "));
+        ok(plays, "Reduce Motion: a preview in view still plays, as decided on Dec 7");
+      } else ok(all.every((m) => moved.includes(m)), "without Reduce Motion the same steps do move, so the check can see them", moved.join(", "));
+    });
+  },
+  async cache() {
+    await session({ link: { rtt: 100, kbps: 1600 } }, async ({ page, ctx, net }) => {
+      const visit = async (p) => {
+        const from = net.log.length; if (p !== page) { await p.goto(`${SITE}/`, { waitUntil: "load" }); await p.evaluate(() => document.fonts.ready.then(() => 0)); }
+        await p.evaluate((s) => { window.seen = performance.now(); document.querySelector(`${s} video`).addEventListener("playing", () => { window.began ??= performance.now() - seen; }); document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }); }, CARD);
+        const plays = await p.waitForFunction(playing, CARD, { timeout: 15000 }).then(() => true, () => false);
+        // The whole recording has to arrive, or the next visit rightly asks for the rest.
+        await p.waitForFunction((s) => { const v = document.querySelector(`${s} video`); return v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - 0.1; }, CARD, { timeout: 15000 }).catch(() => {}); await wait(500);
+        const [paint, preview] = await p.evaluate(() => [performance.getEntriesByName("first-contentful-paint")[0]?.startTime, window.began].map(Math.round));
+        return { plays, paint, preview, asked: net.log.slice(p === page ? 0 : from).map((r) => r.url.split("/").pop().split("?")[0] || "page") };
+      };
+      const cold = await visit(page); await page.close(); const warm = await visit(await ctx.newPage());
+      ok(cold.plays && cold.asked.some((f) => /adequate-dark\.(mp4|webm)/.test(f)) && warm.plays && !warm.asked.length, "a second visit within the cache time plays the preview without asking the server for anything", `${cold.asked.length} requests, then ${warm.asked.length}${warm.asked.length ? `: ${warm.asked.join(", ")}` : ""}`);
+      console.log(`note  one sample, never pass or fail: first paint ${cold.paint} ms cold, ${warm.paint} ms warm; preview ${cold.preview} ms cold, ${warm.preview} ms warm. For medians: perf-bench.mjs --cold-warm`);
+    });
+  },
 };
-const only = process.argv.slice(3); for (const name of only.length ? only : Object.keys(checks)) await checks[name]();
+const only = process.argv.slice(3); const unknown = only.filter((n) => !checks[n]);
+if (unknown.length) { console.error(`No check named ${unknown.join(", ")}. Checks: ${Object.keys(checks).join(", ")}`); process.exit(2); }
+for (const name of only.length ? only : Object.keys(checks)) await checks[name]();
 console.log(`${count - bad} of ${count} passed`); process.exit(bad ? 1 : 0);
