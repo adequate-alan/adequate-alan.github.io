@@ -66,6 +66,8 @@ A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour 
 - Component spacing uses 4/8/12/16/24/32px (`--s-1` to `--s-6`); sections keep their 64 and 88px rhythm. Cards use `--card-pad` (24px, 16px on phones) with `--shadow-lg` for large panels and `--shadow-sm` for small cards (Dec 22, 2026).
 - Icons are drawn at 12, 16, 20 or 24px (`--icon-sm` to `--icon-lg`), arrows included.
 - Only clickable cards move on hover.
+- Boxes are for cards and controls. A project's key figures share one ruled row, not a bordered box each (Dec 29, 2026).
+- A project's Live demo, Code and report links follow its tagline, before the figures and details (Dec 29, 2026).
 - "Selected Work" keeps its wording and its two-line styling on phones (Alan, Dec 22, 2026).
 - Project screenshots sit under an accent title bar and open in a lightbox.
 - Favicon: a black Archivo 900 "AM" on the pink block with a small green tag, a thick border and an offset shadow. The iPhone Home Screen icon is the same mark on cream.
@@ -154,6 +156,10 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
    ```
 
    It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.
+
+   For a layout or navigation change, also run `node tools/layout-check.mjs` (about a minute): both themes at 320, 375, 414,
+   768, 1024, 1280, 1440 and 1920 for sideways scroll and cut-off text, plus project actions, card balance, the resume and
+   contact path, touch areas, keyboard focus and the phone menu (Dec 29, 2026).
 
    For a change to loading, images, video or scripts, also run `node tools/perf-check.mjs` (what is downloaded and when, theme switch, enlarge, previews, focus return, reduced motion, cached second visit) and, with the same worktree, `node tools/perf-bench.mjs --before /tmp/before --after . --profile mobile --runs 5` (then `--profile desktop`), with nothing else running. Keep a change only when the ranges of the two sides don't overlap (Dec 25, 2026). `node tools/perf-bench.mjs --cold-warm` compares a first visit with a cached second one: page load, then the first preview. After changing a check, run `node tools/perf-check-broken.mjs`: each check has to fail on a copy of the site broken in the way it guards against (Dec 26, 2026).
 - **Contact board and About headline (Dec 7, from a retro device-style contact page Alan liked, redrawn in this style):** Contact is a device panel: a screen (Orlando time via Intl, status, or location; tap it to cycle three colour skins), pin and clock keys and a vertical fader that pick the screen channel, a round Work key, a decorative speaker grille, big Email and Resume blocks with mono captions, and LinkedIn / GitHub / email / top keys. Channel changes play a ~0.6s canvas screen glitch (offset slices, chunky pixels out and back in, slices settle; Alan liked the reference's); a fourth channel shows a dotted AM monogram. While on screen it cycles every 2.4s with a pause key on the screen (WCAG 2.2.2) and runs under reduced motion like the typewriter. Keys press down 3px on :active (off under reduced motion). The About statement highlights "how things work" in yellow and boxes "better" in a tilted green block; the Experience title carries the pink ring. No phone number anywhere; the email is the one on the public résumé.
