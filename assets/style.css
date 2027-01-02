@@ -1387,6 +1387,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .lb-cap { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 0.88rem; line-height: 1.3; color: var(--text-2); }
 .lb-cap strong { display: block; font: 900 1.25rem/1 var(--display); letter-spacing: -0.025em; text-transform: uppercase; color: var(--text); }
 .lb-count { font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lb-status { order: 9; flex: 1 0 100%; margin: 0; font-size: 0.84rem; color: var(--text); }
+.lb-status[hidden] { display: none; }
 .lb-step { display: inline-flex; align-items: center; gap: var(--s-2); }
 .lb-step .icon-btn svg { width: var(--icon-md); height: var(--icon-md); }
 .lb-step .lb-prev svg { transform: scaleX(-1); }

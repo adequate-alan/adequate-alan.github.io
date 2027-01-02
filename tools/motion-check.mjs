@@ -196,7 +196,7 @@ const groups = {
       await s.page.keyboard.press("ArrowLeft"); await s.until(() => document.getElementById("lb-name").textContent === "Adequate");
       const slides = await s.page.evaluate(() => moves.filter((m) => /^lb-stage/.test(m)).length);
       ok((await info()).count === "1 / 2" && slides === 1, `${width}px viewer: the left arrow key steps back; only the pointer press slid the picture`, String(slides));
-      await s.page.locator('#lb-modes [data-mode="vid"]').click(); await wait(150);
+      await s.page.locator('#lb-modes [data-mode="vid"]').click(); await s.until(() => !document.getElementById("lb-vid").hidden, null, 8000);
       const v = await info(); const playing = await s.until(() => { const x = document.getElementById("lb-vid"); return !x.paused && x.currentTime > 0; }, null, 8000);
       ok(v.vid && /^assets\/video\/adequate-dark\.(mp4|webm)$/.test(v.src) && v.controls && v.muted && v.modes === "false,true" && v.bar, `${width}px viewer: Recording shows this project's clip, muted, with the browser's controls`, JSON.stringify(v));
       ok(playing, `${width}px viewer: the recording plays`);
@@ -230,6 +230,41 @@ const groups = {
       ok(!s.errors.length, `${width}px viewer: no errors`, s.errors.join("; "));
       await s.close();
     }
+    // Faults (Jan 2, 2027, from Dot's review): a failing encoding, both failing, and a step or a close while one loads.
+    const state = (page) => page.evaluate(() => { const g = (i) => document.getElementById(i), v = g("lb-vid"), i = g("lightbox-img").getBoundingClientRect();
+      return { name: g("lb-name").textContent, vid: !v.hidden, src: (v.getAttribute("src") || "").split("?")[0], err: v.error ? v.error.code : 0, modes: [...document.querySelectorAll("#lb-modes button")].map((b) => b.getAttribute("aria-pressed")).join(),
+        status: g("lb-status").hidden ? "" : g("lb-status").textContent, role: g("lb-status").getAttribute("role"), img: i.width > 100 && i.height > 60 && !g("lightbox-img").hidden, bar: !g("lb-bar").hidden, fit: g("lightbox").classList.contains("lb-fit") }; });
+    const faulty = async (fail, run) => { net.fail.push(...fail); const s = await open({});
+      try { await s.show("#case-adequate .shot"); await s.until(() => document.querySelector("#case-adequate .img-dark").naturalWidth); await s.page.locator("#case-adequate .shot").click(); await s.until(() => document.getElementById("lightbox").open); await wait(350); await run(s); ok(!s.errors.length, "  no script errors in that run", s.errors.join("; ")); }
+      finally { net.fail.length = 0; await s.close(); } };
+    await faulty([/video\/.*\.mp4/], async (s) => {
+      await s.page.locator('#lb-modes [data-mode="vid"]').click(); const early = await state(s.page);
+      const plays = await s.until(() => { const v = document.getElementById("lb-vid"); return !v.hidden && !v.paused && v.currentTime > 0; }, null, 9000), a = await state(s.page);
+      ok(early.img && !early.vid && early.status === "Loading the recording\u2026" && early.role === "status", "MP4 fails: the screenshot stays up with a loading status while the recording is fetched", JSON.stringify(early));
+      ok(plays && a.src === "assets/video/adequate-dark.webm" && a.err === 0 && a.modes === "false,true" && a.status === "" && a.bar, "MP4 fails: the viewer falls back to WebM and plays it, as the card does", JSON.stringify(a));
+    });
+    await faulty([/video\/.*\.(mp4|webm)/], async (s) => {
+      await s.page.locator('#lb-modes [data-mode="vid"]').click();
+      const back = await s.until(() => !document.getElementById("lb-status").hidden && /didn/.test(document.getElementById("lb-status").textContent), null, 9000), a = await state(s.page);
+      ok(back && !a.vid && a.img && a.modes === "true,false" && a.src === "" && !a.fit && a.bar && a.name === "Adequate" && a.status === "The recording didn\u2019t load. Choose Recording to try again.", "both encodings fail: Screenshot is selected again over the still picture, caption and steps stay, and the status says so", JSON.stringify(a));
+      net.fail.length = 0; await s.page.locator('#lb-modes [data-mode="vid"]').click();
+      const again = await s.until(() => { const v = document.getElementById("lb-vid"); return !v.hidden && !v.paused && v.currentTime > 0; }, null, 9000);
+      ok(again && (await state(s.page)).status === "", "both encodings fail: choosing Recording again retries, and plays once the files are back");
+      await s.page.locator("#lb-next").click(); await s.until(() => document.getElementById("lb-name").textContent === "Draft Assistant"); const n = await state(s.page);
+      ok(!n.vid && n.src === "" && n.modes === "true,false" && n.status === "", "a step while a recording shows: the other project opens on its screenshot", JSON.stringify(n));
+    });
+    // A recording that is still loading when the visitor steps on or closes never lands on the wrong project.
+    const slow = await open({ init: () => { const play = HTMLMediaElement.prototype.play; window.held = []; HTMLMediaElement.prototype.play = function () { if (this.id !== "lb-vid") return play.call(this); const me = this; return new Promise((res, rej) => held.push(() => play.call(me).then(res, rej))); }; } });
+    await slow.show("#case-adequate .shot"); await slow.until(() => document.querySelector("#case-adequate .img-dark").naturalWidth); await slow.page.locator("#case-adequate .shot").click(); await slow.until(() => document.getElementById("lightbox").open); await wait(350);
+    await slow.page.locator('#lb-modes [data-mode="vid"]').click(); await slow.page.locator("#lb-next").click(); await slow.until(() => document.getElementById("lb-name").textContent === "Draft Assistant");
+    await slow.page.evaluate(() => held.splice(0).forEach((f) => f())); await wait(1500); const st = await state(slow.page);
+    ok(st.name === "Draft Assistant" && !st.vid && st.src === "" && st.modes === "true,false" && st.status === "", "step while a recording loads: the late recording never shows over the other project", JSON.stringify(st));
+    await slow.page.locator('#lb-modes [data-mode="vid"]').click(); await slow.page.keyboard.press("Escape"); await slow.until(() => !document.getElementById("lightbox").open);
+    await slow.page.evaluate(() => held.splice(0).forEach((f) => f())); await wait(1200);
+    const cl = await slow.page.evaluate(() => { const v = document.getElementById("lb-vid"); return { open: document.getElementById("lightbox").open, src: v.getAttribute("src"), paused: v.paused, hidden: v.hidden }; });
+    ok(!cl.open && !cl.src && cl.hidden && !slow.errors.length, "close while a recording loads: the late start finds no recording loaded and nothing shown", JSON.stringify(cl) + slow.errors.join(";"));
+    await slow.close();
+
     const r = await open({ motion: "reduce", init: recorder });
     await r.show("#case-adequate .shot"); await r.page.locator("#case-adequate .shot").click(); await r.until(() => document.getElementById("lightbox").open); await wait(300);
     await r.page.evaluate(() => { moves.length = 0; }); await r.page.locator("#lb-next").click(); await wait(300); await r.page.locator('#lb-modes [data-mode="vid"]').click(); await wait(200);
@@ -252,10 +287,17 @@ const groups = {
       await s.page.focus("#badge"); await s.page.keyboard.press("Enter"); await wait(100);
       const keyed = await s.page.evaluate(() => document.getElementById("badge").getAttribute("aria-pressed"));
       ok(flipped.p === "true" && /rotateY\(-?1[0-9]{2}/.test(flipped.t) && dragged.live && dragged.x > 40 && keyed === "false", `${tag}: the badge flips on a click and on Enter, and follows a drag`, JSON.stringify({ flipped, dragged, keyed }));
-      // Typewriter: pause holds the word and the width.
-      const tw = await s.page.evaluate(async () => { const b = document.getElementById("tw-toggle"), t = document.getElementById("tw"), w0 = t.getBoundingClientRect().width; b.click(); const a = t.textContent; await new Promise((r) => setTimeout(r, 2600));
+      // Typewriter: under Reduce Motion the headline is whole and still, with no pause button and no caret.
+      if (motion === "reduce") {
+        const seen = await s.page.evaluate(async () => { const t = document.getElementById("tw"), b = document.getElementById("tw-toggle"), words = new Set(), h = document.getElementById("hero-h");
+          for (let i = 0; i < 60; i++) { words.add(t.textContent); await new Promise((r) => setTimeout(r, 100)); }
+          return { words: [...words].join("|"), typing: t.classList.contains("typing"), caret: getComputedStyle(t, "::after").content, btn: b.hidden, text: h.innerText.replace(/\s+/g, " ").trim(), label: h.getAttribute("aria-label"), min: t.style.minWidth }; });
+        ok(seen.words === "decisions." && !seen.typing && (seen.caret === "none" || seen.caret === "normal") && seen.btn && /^FINANCE MEETS TECHNOLOGY\. DATA MEETS DECISIONS\.$/i.test(seen.text) && seen.label === "Finance meets technology. Data meets decisions.",
+          "Reduce Motion: for six seconds the headline stays whole, with no typing, caret or pause button", JSON.stringify(seen));
+      }
+      const tw = motion === "reduce" ? null : await s.page.evaluate(async () => { const b = document.getElementById("tw-toggle"), t = document.getElementById("tw"), w0 = t.getBoundingClientRect().width; b.click(); const a = t.textContent; await new Promise((r) => setTimeout(r, 2600));
         return { hidden: b.hidden, pressed: b.getAttribute("aria-pressed"), label: b.getAttribute("aria-label"), held: a === t.textContent && /^(decisions|forecasts|budgets|insights)\.$/.test(a), w: Math.abs(t.getBoundingClientRect().width - w0) < 0.5, min: t.style.minWidth }; });
-      ok(!tw.hidden && tw.pressed === "true" && tw.label === "Play headline animation" && tw.held && tw.w && /em$/.test(tw.min), `${tag}: the headline pause holds a whole word at a reserved width`, JSON.stringify(tw));
+      if (tw) ok(!tw.hidden && tw.pressed === "true" && tw.label === "Play headline animation" && tw.held && tw.w && /em$/.test(tw.min), `${tag}: the headline pause holds a whole word at a reserved width`, JSON.stringify(tw));
       // Preview recording: plays in view, the visitor's pause survives a scroll away and back.
       await s.show("#case-adequate .shot-wrap"); const plays = await s.until(() => { const v = document.querySelector("#case-adequate .shot-vid"); return !v.paused && v.currentTime > 0; }, null, 9000);
       await s.page.locator("#case-adequate .vid-toggle").click(); await s.show("#contact"); await wait(300); await s.show("#case-adequate .shot-wrap"); await wait(600);
@@ -271,6 +313,25 @@ const groups = {
       ok(bd.st === "true,Play the screen" && bd.loc === "Orlando, FL|2" && bd.mono === "AM|true" && bd.skin === "0>1" && bd.still === "AM" && bd.mail === "mailto:alanmuniz11k@gmail.com" && bd.cv === "resume/Alan_Muniz_Resume.pdf?v=20261226",
         `${tag}: contact board pause, location key, fader and screen colour answer; paused, it stays put; Email and Resume links unchanged`, JSON.stringify(bd));
       ok(!s.errors.length, `${tag}: no errors`, s.errors.join("; "));
+      await s.close();
+    }
+    // Typewriter, live setting change: caught mid-word it settles at once and stays; switched back it types again.
+    {
+      const s = await open({});
+      const cycles = await s.until(() => { const t = document.getElementById("tw").textContent; return t.length > 0 && !["decisions.", "forecasts.", "budgets.", "insights."].includes(t); }, null, 9000);
+      const w0 = await s.page.evaluate(() => document.getElementById("tw").getBoundingClientRect().width);
+      await s.page.emulateMedia({ reducedMotion: "reduce" });
+      const now = await s.page.evaluate(async () => { await new Promise((r) => requestAnimationFrame(r)); const t = document.getElementById("tw"), b = document.getElementById("tw-toggle"), seen = new Set([t.textContent]);
+        for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 100)); seen.add(t.textContent); }
+        return { seen: [...seen].join("|"), typing: t.classList.contains("typing"), btn: b.hidden, w: t.getBoundingClientRect().width }; });
+      ok(cycles && now.seen === "decisions." && !now.typing && now.btn && Math.abs(now.w - w0) < 0.5, "Reduce Motion switched on mid-word: the full headline is back at once and nothing types for the next four seconds; its width holds", JSON.stringify(now));
+      await s.page.emulateMedia({ reducedMotion: "no-preference" });
+      const again = await s.until(() => document.getElementById("tw").textContent !== "decisions.", null, 6000);
+      const ui = await s.page.evaluate(() => ({ btn: document.getElementById("tw-toggle").hidden, typing: document.getElementById("tw").classList.contains("typing") }));
+      ok(again && !ui.btn && ui.typing, "Reduce Motion switched off again: typing resumes and the pause button is back (so the check can see the motion it forbids)", JSON.stringify(ui));
+      await s.page.locator("#tw-toggle").click(); await s.page.emulateMedia({ reducedMotion: "reduce" }); await wait(200); await s.page.emulateMedia({ reducedMotion: "no-preference" }); await wait(3200);
+      const held = await s.page.evaluate(() => ({ t: document.getElementById("tw").textContent, p: document.getElementById("tw-toggle").getAttribute("aria-pressed"), typing: document.getElementById("tw").classList.contains("typing") }));
+      ok(/^(decisions|forecasts|budgets|insights)\.$/.test(held.t) && held.p === "true" && !held.typing && !s.errors.length, "a visitor's own pause survives the setting going on and off", JSON.stringify(held));
       await s.close();
     }
     // Theme: the choice is saved, survives a reload and carries to the privacy page; the label follows.

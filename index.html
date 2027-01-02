@@ -653,6 +653,7 @@
         <button type="button" aria-pressed="false" data-mode="vid">Recording</button>
       </div>
       <a class="btn btn-sm btn-demo" id="lb-demo" href="#work" rel="noopener">Live demo <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+      <p class="lb-status" id="lb-status" role="status" hidden></p>
       <div class="lb-step">
         <button class="icon-btn lb-prev" id="lb-prev" type="button" aria-label="Previous project"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <span class="lb-count" id="lb-count"></span>
@@ -806,29 +807,58 @@
           pill.style.transition = anim && !calm() ? "" : "none";
           pill.style.width = b.offsetWidth + "px"; pill.style.transform = "translateX(" + b.offsetLeft + "px)";
         }
-        function clip(card) {
+        // The recording's addresses for a card, in the card's own order of encodings ("mp4 webm"), keeping only what
+        // this browser says it can play. They are the card's own addresses, so the cache is shared with its preview.
+        function clips(card) {
           var v = card.parentNode.querySelector(".shot-vid");
-          if (!v || !v.canPlayType) return null;
-          var kind = (v.dataset.types || "webm").split(" ").filter(function (k) { return TYPES[k] && v.canPlayType(TYPES[k]); })[0];
-          return kind ? v.dataset.src + current() + "." + kind + (v.dataset.version ? "?v=".concat(v.dataset.version) : "") : null; // the card's own address, so the cache is shared
+          if (!v || !v.canPlayType) return [];
+          return (v.dataset.types || "webm").split(" ").filter(function (kind) { return TYPES[kind] && v.canPlayType(TYPES[kind]); })
+            .map(function (kind) { return v.dataset.src + current() + "." + kind + (v.dataset.version ? "?v=".concat(v.dataset.version) : ""); });
         }
+        // `run` numbers every choice (a mode press, a step, a close). Anything that answers late, a video event or a
+        // play() promise, is dropped unless it belongs to the run and the address that are current, so a slow
+        // recording can never show up over another project or after the viewer has moved on.
+        var run = 0, urls = [], k = 0, note = document.getElementById("lb-status");
+        function say(text) { note.textContent = text; note.hidden = !text; }
+        function press(m) { btns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === m ? "true" : "false"); }); }
+        function shelve() {
+          vid.pause(); vid.hidden = true; lb.classList.remove("lb-fit");
+          if (vid.getAttribute("src")) { vid.removeAttribute("src"); vid.load(); }
+        }
+        // The screenshot stays up, with "Loading the recording" under it, until the recording has a frame to show.
+        function attempt(my) {
+          if (my !== run) return;
+          if (k >= urls.length) {           // every encoding failed: back to the screenshot, and say so
+            shelve(); press("shot"); place(true);
+            say("The recording didn\u2019t load. Choose Recording to try again.");
+            return;
+          }
+          var u = urls[k];
+          vid.setAttribute("src", u); vid.load();
+          var pr; try { pr = vid.play(); } catch (e) {}
+          // A refused autoplay leaves the browser's own controls to press; an encoding it can't play moves on.
+          if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "NotSupportedError") failed(my, u); });
+        }
+        function failed(my, u) {
+          if (my !== run || u !== urls[k]) return;   // the error event and play() both report the same failure
+          k++; attempt(my);
+        }
+        vid.addEventListener("error", function () { var u = vid.getAttribute("src"); if (u) failed(run, u); });
+        vid.addEventListener("loadeddata", function () {
+          if (vid.getAttribute("src") !== urls[k] || modes.querySelector('[aria-pressed="true"]').dataset.mode !== "vid") return;
+          vid.hidden = false; lb.classList.add("lb-fit"); say("");
+        });
         function mode(m) {
-          var on = m === "vid";
-          btns.forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.mode === "vid") === on ? "true" : "false"); });
-          lb.classList.toggle("lb-fit", on);
-          if (on) {
-            var u = clip(lbFrom);
-            if (vid.getAttribute("src") !== u) vid.setAttribute("src", u);
-            vid.hidden = false;
-            var pr; try { pr = vid.play(); } catch (e) {}
-            if (pr && pr.catch) pr.catch(function () {});   // a refused start leaves the controls to press
-          } else { vid.pause(); vid.hidden = true; }
+          run++;
+          if (m !== "vid") { shelve(); press("shot"); say(""); return; }
+          press("vid"); urls = clips(lbFrom); k = 0;
+          say("Loading the recording\u2026");
+          attempt(run);
         }
         function stop() {
+          run++;
           if (slide) { try { slide.cancel(); } catch (e) {} slide = null; }
-          vid.pause(); vid.hidden = true; if (vid.getAttribute("src")) { vid.removeAttribute("src"); vid.load(); }
-          lb.classList.remove("lb-fit");
-          btns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === "shot" ? "true" : "false"); });
+          shelve(); press("shot"); say("");
         }
         function fill(card, failed) {
           var art = card.closest(".project"), name = art.querySelector("h3"), tag = art.querySelector(".tagline"), demo = art.querySelector(".btn-demo");
@@ -837,7 +867,7 @@
           var a = document.getElementById("lb-demo"); a.hidden = !demo; if (demo) a.href = demo.href;
           document.getElementById("lb-count").textContent = (cards.indexOf(card) + 1) + " / " + cards.length;
           document.querySelector(".lb-step").hidden = cards.length < 2;
-          modes.hidden = failed || !clip(card);
+          modes.hidden = failed || !clips(card).length;
           bar.hidden = false;
           requestAnimationFrame(function () { place(false); });
         }
@@ -1166,7 +1196,9 @@
       // is complete on first paint; then the highlighted word is deleted and retyped in a loop. Its box keeps the widest
       // word's width so nothing reflows. Screen readers get the static headline (aria-label). Because it runs longer
       // than 5 seconds, a pause button sits beside the kicker (WCAG 2.2.2); it also idles while the hero is off screen.
-      // Typing changes text without moving anything, so it runs under reduced motion too; only the caret blink stops.
+      // Jan 2, 2027 (Alan, replacing the Dec 7 exception): under Reduce Motion the headline stays whole and still. No
+      // deleting, typing or caret, and no pause button, since nothing runs. If the setting changes while a word is
+      // half typed, the timer is dropped and the full headline is put back at once; turning it off again resumes.
       (function () {
         var tw = document.getElementById("tw");
         var btn = document.getElementById("tw-toggle");
@@ -1174,7 +1206,8 @@
         var h1 = document.getElementById("hero-h");
         h1.setAttribute("aria-label", "Finance meets technology. Data meets decisions.");
         var words = ["decisions.", "forecasts.", "budgets.", "insights."], wi = 0;
-        var timer = 0, paused = false, visible = true, busy = false;
+        var timer = 0, paused = false, visible = true, busy = false, started = false;
+        var still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
         function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
         function del(done) {
           var t = tw.textContent;
@@ -1188,21 +1221,32 @@
           later(function () { type(w, i + 1, done); }, 75);
         }
         function cycle() {
-          if (paused || !visible) { busy = false; return; }
+          if (paused || !visible || still.matches) { busy = false; return; }
           busy = true;
           wi = (wi + 1) % words.length;
           del(function () { type(words[wi], 1, function () { busy = false; later(cycle, 1900); }); });
         }
-        function resume() { if (!busy && !paused && visible) later(cycle, 900); }
+        function resume() { if (!busy && !paused && visible && !still.matches) later(cycle, 900); }
+        // Whole headline, nothing pending.
+        function rest() { clearTimeout(timer); timer = 0; busy = false; wi = 0; tw.textContent = words[0]; tw.classList.remove("typing"); if (btn) btn.hidden = true; }
         function start() {
           var w = 0;
           words.forEach(function (x) { tw.textContent = x; w = Math.max(w, tw.getBoundingClientRect().width); });
           tw.textContent = words[0];
           tw.style.minWidth = (Math.ceil(w) / parseFloat(getComputedStyle(tw).fontSize)) + "em";
+          started = true;
+          if (still.matches) return;
           tw.classList.add("typing");
           if (btn) btn.hidden = false;
           later(cycle, 1400);
         }
+        function motionChanged() {
+          if (!started) return;
+          if (still.matches) return rest();
+          if (btn) btn.hidden = false;
+          if (!paused) { tw.classList.add("typing"); resume(); }
+        }
+        if (still.addEventListener) still.addEventListener("change", motionChanged); else if (still.addListener) still.addListener(motionChanged);
         if (btn) btn.addEventListener("click", function () {
           paused = !paused;
           btn.setAttribute("aria-pressed", paused ? "true" : "false");
