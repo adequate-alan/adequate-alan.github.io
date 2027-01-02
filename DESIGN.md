@@ -79,7 +79,7 @@ A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour 
 - Tone: professional, understated, short descriptions, no buzzwords or exaggerated claims; state project subjects plainly (fantasy football, League of Legends).
 - Spell "Resume" without accents. Public email is alanmuniz11k@gmail.com, the same as the public résumé (Dec 22, 2026); no phone number anywhere on the site.
 - Never invent metrics. Figures on the site must match the résumé and the repos.
-- Project order: Adequate, Draft Assistant, Financial Analytics while Financial Analytics is in progress; once it is complete, Financial Analytics moves first.
+- Project order: Adequate, Draft Assistant, Financial Analytics. Financial Analytics does not move ahead of the shipped projects, also once it is complete (Alan, Jan 2, 2027, replacing the earlier "moves first once complete"). It keeps its explicit status and only verified simulated results; the finance positioning comes from the hero and the K&K experience.
 - Bump the `style.css?v=` query whenever CSS changes (Pages caches for 10 minutes).
 
 ## Motion and interaction standard
