@@ -1314,3 +1314,118 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .journey a { flex-wrap: wrap; gap: var(--s-1); padding-block: var(--s-2); }
   .journey a > :first-child { width: 100%; }
 }
+
+/* ==========================================================================
+   Motion experiment (Alan, Jan 2, 2027; DESIGN.md "Motion experiment"). A narrow, dated exception to the "never scroll
+   animation or parallax" rule. Everything here is transform / opacity (or a fixed clip), starts from content that is
+   already on the page, and is skipped without scripts, on touch screens and under Reduce Motion.
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --dur-hover: 100ms; --dur-select: 140ms; --dur-slide: 180ms; --dur-panel: 220ms; --dur-editorial: 320ms;
+}
+
+/* 1. Section titles (one per section, once). While a title is still below the screen its own accent colour lies over it
+   as a solid slab; when it scrolls in, the slab draws back to the right (it shrinks inside its own box, so it can never
+   widen the page). Selected Work is the one longer, editorial
+   reveal (320ms) and its number rises beside it; the other titles take 220ms. Only the script adds .mo-wait, and only
+   to titles that are off screen at that moment, so nothing visible is ever covered. */
+.mo-wait h2, .mo-in h2, h2.mo-wait, h2.mo-in { position: relative; width: fit-content; }
+.mo-wait h2::after, .mo-in h2::after, h2.mo-wait::after, h2.mo-in::after {
+  content: ""; position: absolute; inset: -0.3em -0.36em; background: var(--mo-slab, var(--yellow)); pointer-events: none; transform-origin: right center;
+}
+.mo-in h2::after, h2.mo-in::after { animation: mo-slab var(--dur-panel) var(--ease-out) both; }
+.work-head .mo-in h2::after { animation-duration: var(--dur-editorial); }
+.work-head .mo-wait .idx { opacity: 0; }
+.work-head .mo-in .idx { animation: mo-rise var(--dur-slide) var(--ease-out) both; }
+#work { --mo-slab: #f57e7b; } #experience, #contact { --mo-slab: var(--pink); } #skills { --mo-slab: var(--blue); }
+#education { --mo-slab: var(--yellow); } #about { --mo-slab: var(--green); }
+@keyframes mo-slab { from { transform: none; } to { transform: scaleX(0); } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce), print {
+  .mo-wait h2::after, .mo-in h2::after, h2.mo-wait::after, h2.mo-in::after { content: none; }
+  .work-head .mo-wait .idx { opacity: 1; } .work-head .mo-in .idx { animation: none; }
+}
+
+/* 3. Framed depth on the two project screenshots. The accent plate that used to be the frame's hard shadow is its own
+   layer here and drifts 6px (5px to 11px offset, 8px at rest as before) while the card crosses the screen. Only the
+   plate moves: the picture, the text and the button stay where they are. Mouse or trackpad on a wide screen only, and
+   only where the browser can tie it to the scroll position itself (no script, no scroll listener). */
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shot-wrap::before {
+      content: ""; position: absolute; inset: 0; border-radius: var(--radius); background: var(--pa, var(--line)); pointer-events: none;
+      transform: translate(8px, 8px); animation: mo-plate linear both; animation-timeline: view(); animation-range: cover 0% cover 100%;
+    }
+    .shot-wrap > .shot, .shot-wrap > .shot:hover { box-shadow: none; }
+  }
+}
+@keyframes mo-plate { from { transform: translate(5px, 5px); } to { transform: translate(11px, 11px); } }
+@media print { .shot-wrap::before { content: none; } }
+
+/* 7. Small responses. The arrow on a journey or project shortcut leans the way the link goes; charts settle in. */
+.work-guide .guide-arrow, .journey a svg { transition: transform var(--dur-hover) var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-guide a:hover .guide-arrow { transform: rotate(90deg) translateX(2px); }
+  .journey a:hover svg { transform: translateY(-2px); }
+}
+.fa-bridge rect { transform-box: fill-box; transform-origin: right center; }
+.fa-bridge rect.bar-pos { transform-origin: left center; }
+
+/* 6. The enlarged screenshot is a small case-study viewer: the project's name and tagline, its live demo, a step to
+   the other project and a switch between the screenshot and the screen recording (with the browser's own controls). */
+.lb-stage { display: grid; }
+.lb-stage > * { grid-area: 1 / 1; }
+.lb-vid { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
+.lb-vid[hidden] { display: none; }
+.lb-bar {
+  position: sticky; left: 0; bottom: 0; z-index: 1; box-sizing: border-box; width: var(--lb-w, 100%);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4);
+  background: var(--surface); border-top: 3px solid var(--line); color: var(--text);
+}
+.lb-bar[hidden] { display: none; }
+.lb-cap { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 0.88rem; line-height: 1.3; color: var(--text-2); }
+.lb-cap strong { display: block; font: 900 1.25rem/1 var(--display); letter-spacing: -0.025em; text-transform: uppercase; color: var(--text); }
+.lb-count { font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lb-status { order: 9; flex: 1 0 100%; margin: 0; font-size: 0.84rem; color: var(--text); }
+.lb-status[hidden] { display: none; }
+.lb-step { display: inline-flex; align-items: center; gap: var(--s-2); }
+.lb-step .icon-btn svg { width: var(--icon-md); height: var(--icon-md); }
+.lb-step .lb-prev svg { transform: scaleX(-1); }
+.lb-modes { --pa: var(--yellow); flex: none; }
+.lb-step .icon-btn:active { opacity: 0.8; }
+@media (max-width: 600px), (pointer: coarse) {
+  .lb-step .icon-btn { width: 44px; height: 44px; }
+  .lb-modes button { min-height: 38px; } .lb-modes button::after { content: ""; position: absolute; inset: -6px 0; }
+}
+@media (max-width: 700px) {
+  .lightbox.lb-fit img { width: 100%; max-width: 100%; }
+  .lb-bar { padding: var(--s-2) var(--s-3); }
+}
+
+/* Phone and tablet first screen (Alan, Jan 2, 2027): the headline and the qualification paragraph lead, the badge is
+   smaller and never pushes them down. From 700px the badge hangs from the header beside the text, as on desktop.
+   Below 700px the text comes first and the badge hangs from a short rail under it. Desktop (961px up) is unchanged. */
+@media (max-width: 960px) {
+  .lanyard { --bw: 216px; }
+  .badge-photo { width: 116px; height: 116px; }
+  .badge-name { font-size: 2rem; }
+  .badge-big { font-size: 3.1rem; margin-top: 20px; }
+}
+@media (min-width: 700px) and (max-width: 960px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) 216px; gap: 32px; }
+  .lanyard { order: 0; --rope: 96px; }
+}
+@media (max-width: 699px) {
+  .hero { padding-top: 24px; }
+  .hero .kicker { margin-bottom: var(--s-5); }
+  .hero .intro { margin-top: var(--s-5); }
+  .hero-actions { row-gap: var(--s-5); }
+  .lanyard { order: 0; --rope: 48px; margin-top: 4px; }
+  .lanyard::before { content: ""; position: absolute; left: 50%; top: -3px; width: 120px; height: 0; border-top: 3px solid var(--line); border-radius: 2px; transform: translateX(-50%); }
+}
+/* The Financial Analytics shortcut sits with the other hero actions on these widths (one link shown at a time). */
+.hero-finance-near { display: none; }
+@media (max-width: 960px) { .hero-finance-near { display: inline-flex; min-height: 44px; } .lanyard .hero-finance-link { display: none; } }
+@media (max-width: 360px) { .hero { padding-top: 16px; } .hero .kicker { margin-bottom: var(--s-4); } .hero .intro { margin-top: var(--s-4); font-size: 1rem; line-height: 1.55; } }
+@media print { .lanyard::before, .hero-finance-near { display: none; } }
