@@ -2,6 +2,8 @@
 // the preview recordings. Exit code 1 when something fails.   node tools/perf-check.mjs [folder, default .] [check names, default all]
 // Dec 26: early media loads, a visitor's own pause, focus return, reduced motion and the cached second visit. None of these passes
 // or fails on elapsed time. tools/perf-check-broken.mjs proves they catch what they are for.
+// Concept 3: the checks written for the flat page run in the List view (all three projects showing), unless DECK=stack.
+// The stack itself is covered by motion-check's concept group.
 import { resolve } from "node:path";
 import { network, chromium, SITE, PROFILES } from "./perf-serve.mjs";
 
@@ -16,6 +18,7 @@ async function session({ width = 390, theme = "dark", link = {}, fail = [], init
   try {
     const ctx = await browser.newContext({ ...device, viewport: { ...device.viewport, width }, colorScheme: theme, reducedMotion: motion });
     if (init) await ctx.addInitScript(init);
+    if (process.env.DECK !== "stack") await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("deck")) sessionStorage.setItem("deck", "list"); } catch (e) {} });
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
     await page.goto(`${SITE}/${path}`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready.then(() => 0));
@@ -135,7 +138,7 @@ const checks = {
       const returned = async () => await until(() => !document.getElementById("lightbox").open) && page.evaluate((s) => document.activeElement === document.querySelector(`${s} .shot`), DRAFT);
       const inside = () => page.evaluate(() => { const a = document.activeElement; return a === document.body || document.getElementById("lightbox").contains(a); });
       const opened = await open(), first = await page.evaluate(() => document.activeElement.classList.contains("lb-close")), kept = [];
-      for (let i = 0; i < 3; i++) { await page.keyboard.press("Tab"); kept.push(await inside()); }
+      for (let i = 0; i < 9; i++) { await page.keyboard.press("Tab"); kept.push(await inside()); } // nine: past every control of the viewer bar (Jan 2, 2027)
       ok(opened && first && kept.every(Boolean), "Space enlarges a screenshot: focus goes to Close and Tab never reaches the page behind");
       await wait(350); await page.focus(".lb-close"); await page.keyboard.press("Enter"); ok(await returned(), "the Close button, by keyboard: focus returns to the card that opened it");
       const again = await open(); await wait(350); await page.mouse.click(4, 450); ok(again && await returned(), "a click outside the picture closes it: focus returns to the card");

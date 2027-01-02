@@ -1314,3 +1314,216 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .journey a { flex-wrap: wrap; gap: var(--s-1); padding-block: var(--s-2); }
   .journey a > :first-child { width: 100%; }
 }
+
+/* ==========================================================================
+   Motion experiment (Alan, Jan 2, 2027; DESIGN.md "Motion experiment"). A narrow, dated exception to the "never scroll
+   animation or parallax" rule. Everything here is transform / opacity (or a fixed clip), starts from content that is
+   already on the page, and is skipped without scripts, on touch screens and under Reduce Motion.
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --dur-hover: 100ms; --dur-select: 140ms; --dur-slide: 180ms; --dur-panel: 220ms; --dur-editorial: 320ms;
+}
+
+/* 1. Section titles (one per section, once). While a title is still below the screen its own accent colour lies over it
+   as a solid slab; when it scrolls in, the slab draws back to the right (it shrinks inside its own box, so it can never
+   widen the page). Selected Work is the one longer, editorial
+   reveal (320ms) and its number rises beside it; the other titles take 220ms. Only the script adds .mo-wait, and only
+   to titles that are off screen at that moment, so nothing visible is ever covered. */
+.mo-wait h2, .mo-in h2, h2.mo-wait, h2.mo-in { position: relative; width: fit-content; }
+.mo-wait h2::after, .mo-in h2::after, h2.mo-wait::after, h2.mo-in::after {
+  content: ""; position: absolute; inset: -0.3em -0.36em; background: var(--mo-slab, var(--yellow)); pointer-events: none; transform-origin: right center;
+}
+.mo-in h2::after, h2.mo-in::after { animation: mo-slab var(--dur-panel) var(--ease-out) both; }
+.work-head .mo-in h2::after { animation-duration: var(--dur-editorial); }
+.work-head .mo-wait .idx { opacity: 0; }
+.work-head .mo-in .idx { animation: mo-rise var(--dur-slide) var(--ease-out) both; }
+#work { --mo-slab: #f57e7b; } #experience, #contact { --mo-slab: var(--pink); } #skills { --mo-slab: var(--blue); }
+#education { --mo-slab: var(--yellow); } #about { --mo-slab: var(--green); }
+@keyframes mo-slab { from { transform: none; } to { transform: scaleX(0); } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce), print {
+  .mo-wait h2::after, .mo-in h2::after, h2.mo-wait::after, h2.mo-in::after { content: none; }
+  .work-head .mo-wait .idx { opacity: 1; } .work-head .mo-in .idx { animation: none; }
+}
+
+/* 3. Framed depth on the two project screenshots. The accent plate that used to be the frame's hard shadow is its own
+   layer here and drifts 6px (5px to 11px offset, 8px at rest as before) while the card crosses the screen. Only the
+   plate moves: the picture, the text and the button stay where they are. Mouse or trackpad on a wide screen only, and
+   only where the browser can tie it to the scroll position itself (no script, no scroll listener). */
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shot-wrap::before {
+      content: ""; position: absolute; inset: 0; border-radius: var(--radius); background: var(--pa, var(--line)); pointer-events: none;
+      transform: translate(8px, 8px); animation: mo-plate linear both; animation-timeline: view(); animation-range: cover 0% cover 100%;
+    }
+    .shot-wrap > .shot, .shot-wrap > .shot:hover { box-shadow: none; }
+  }
+}
+@keyframes mo-plate { from { transform: translate(5px, 5px); } to { transform: translate(11px, 11px); } }
+@media print { .shot-wrap::before { content: none; } }
+
+/* 7. Small responses. The arrow on a journey or project shortcut leans the way the link goes; charts settle in. */
+.work-guide .guide-arrow, .journey a svg { transition: transform var(--dur-hover) var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-guide a:hover .guide-arrow { transform: rotate(90deg) translateX(2px); }
+  .journey a:hover svg { transform: translateY(-2px); }
+}
+.fa-bridge rect { transform-box: fill-box; transform-origin: right center; }
+.fa-bridge rect.bar-pos { transform-origin: left center; }
+
+/* 6. The enlarged screenshot is a small case-study viewer: the project's name and tagline, its live demo, a step to
+   the other project and a switch between the screenshot and the screen recording (with the browser's own controls). */
+.lb-stage { display: grid; }
+.lb-stage > * { grid-area: 1 / 1; }
+.lb-vid { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
+.lb-vid[hidden] { display: none; }
+.lb-bar {
+  position: sticky; left: 0; bottom: 0; z-index: 1; box-sizing: border-box; width: var(--lb-w, 100%);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4);
+  background: var(--surface); border-top: 3px solid var(--line); color: var(--text);
+}
+.lb-bar[hidden] { display: none; }
+.lb-cap { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 0.88rem; line-height: 1.3; color: var(--text-2); }
+.lb-cap strong { display: block; font: 900 1.25rem/1 var(--display); letter-spacing: -0.025em; text-transform: uppercase; color: var(--text); }
+.lb-count { font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lb-status { order: 9; flex: 1 0 100%; margin: 0; font-size: 0.84rem; color: var(--text); }
+.lb-status[hidden] { display: none; }
+.lb-step { display: inline-flex; align-items: center; gap: var(--s-2); }
+.lb-step .icon-btn svg { width: var(--icon-md); height: var(--icon-md); }
+.lb-step .lb-prev svg { transform: scaleX(-1); }
+.lb-modes { --pa: var(--yellow); flex: none; }
+.lb-step .icon-btn:active { opacity: 0.8; }
+@media (max-width: 600px), (pointer: coarse) {
+  .lb-step .icon-btn { width: 44px; height: 44px; }
+  .lb-modes button { min-height: 38px; } .lb-modes button::after { content: ""; position: absolute; inset: -6px 0; }
+}
+@media (max-width: 700px) {
+  .lightbox.lb-fit img { width: 100%; max-width: 100%; }
+  .lb-bar { padding: var(--s-2) var(--s-3); }
+}
+
+/* ==========================================================================
+   Concept 3: analyst workbench (Jan 2, 2027; one of three directions, draft only). Same tokens, type and blocks.
+   The hero is a bench: a dotted mat, the badge as the signature object on the left with a thicker card, a light
+   band that moves as it turns and a matte grain, and the facts as labels. Selected Work is a stack of case files:
+   one open in front, two plates behind, the shortcuts as its tabs, with a List switch back to the plain layout.
+   ========================================================================== */
+/* Bench mat: one flat dot grid behind the hero and Selected Work. No fade, no motion. */
+.hero.bench, #work { background-image: radial-gradient(circle, var(--mat-dot) 1px, transparent 1.4px); background-size: 24px 24px; }
+:root { --mat-dot: rgba(20, 20, 20, 0.16); }
+:root[data-theme="dark"] { --mat-dot: rgba(244, 239, 230, 0.13); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mat-dot: rgba(244, 239, 230, 0.13); } }
+@media print { .hero.bench, #work { background-image: none; } }
+
+/* Hero: the badge on the left, larger; the copy beside it. Phones keep the badge first, as today. */
+@media (min-width: 961px) {
+  .bench .hero-grid { grid-template-columns: 320px minmax(0, 1fr); gap: 72px; }
+  .bench .hero-grid > :first-child { grid-column: 2; grid-row: 1; }
+  .bench .lanyard { grid-column: 1; grid-row: 1; --bw: 288px; }
+  .bench .badge-photo { width: 172px; height: 172px; }
+  .bench .hero h1, .hero.bench h1 { font-size: min(10.2cqi, 5rem); }
+}
+/* Facts as bench labels: three small cards with a hard shadow, each set a little askew. */
+.bench .facts { border-top: 0; padding-top: 0; gap: var(--s-4); grid-template-columns: repeat(3, minmax(0, max-content)); }
+.bench .facts > div { padding: var(--s-3) var(--s-4); border: 3px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-sm) var(--line); }
+.bench .facts > div:nth-child(1) { transform: rotate(-1.2deg); } .bench .facts > div:nth-child(2) { transform: rotate(0.8deg); } .bench .facts > div:nth-child(3) { transform: rotate(-0.6deg); }
+@media (max-width: 520px) { .bench .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); } .bench .facts > div { padding: var(--s-2); } .bench .facts > div:nth-child(n) { transform: none; } }
+
+/* Badge material. Thickness: the two faces stand 3px proud of a core, so a tilt shows an edge. Light: one soft band
+   across each face that slides with the turn (--lx, set by the script). Grain: a fine matte dot over the card.
+   This is the one object on the site that is lit; the flat rule for the interface is unchanged. */
+.bench .badge-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: var(--radius); background: var(--line); border: 3px solid var(--line);
+  transform: translateZ(0); pointer-events: none;
+}
+.bench .badge-front { transform: translateZ(3px); }
+.bench .badge-back { transform: rotateY(180deg) translateZ(3px); }
+.bench .badge-face::before {
+  content: ""; position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 47%, rgba(255, 255, 255, 0.12) 53%, transparent 62%),
+    radial-gradient(circle, rgba(0, 0, 0, 0.16) 0.6px, transparent 0.9px) 0 0 / 3px 3px;
+  transform: translateX(var(--lx, 0%));
+}
+.bench .badge-face { box-shadow: 10px 12px 0 var(--line); }
+.bench .badge-photo { box-shadow: 6px 6px 0 var(--pink), inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
+@media print { .bench .badge-face::before { display: none; } }
+
+/* Shortcuts: each names its outcome. As tabs they sit on the open file. */
+.guide-out { display: block; margin-top: 4px; font: 700 0.68rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.work-guide a { flex-wrap: wrap; padding-block: var(--s-2); }
+.work-guide a .guide-out { flex: 1 0 100%; order: 3; margin-top: 0; }
+.work-head { position: relative; }
+.deck-view { --pa: var(--yellow); align-self: end; }
+.deck-view[hidden] { display: none; }
+.cases.is-stack { position: relative; isolation: isolate; margin: 0 24px 24px 0; }
+.cases.is-stack::before, .cases.is-stack::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border: 3px solid var(--line); border-radius: var(--radius); background: var(--plate-a, var(--line)); transform: translate(12px, 12px);
+}
+.cases.is-stack::after { z-index: -2; background: var(--plate-b, var(--line)); transform: translate(24px, 24px); }
+.cases.is-stack > .project { margin: 0; padding: var(--s-6); border: 3px solid var(--line); border-radius: 0 var(--radius) var(--radius) var(--radius); background: var(--bg); }
+.cases.is-stack > .project.is-off { display: none; }
+.work-guide.is-tabs { gap: var(--s-2); margin-bottom: -3px; border: 0; position: relative; z-index: 1; align-items: flex-end; }
+.work-guide.is-tabs a {
+  flex: 0 1 auto; min-height: 56px; padding: var(--s-2) var(--s-4) var(--s-3); border: 3px solid var(--line); border-radius: 12px 12px 0 0;
+  background: var(--surface); color: var(--text-2);
+}
+.work-guide.is-tabs a[aria-selected="true"] { background: var(--bg); color: var(--text); border-bottom-color: var(--bg); padding-bottom: var(--s-4); }
+.work-guide.is-tabs a[aria-selected="true"] .guide-out { color: var(--text); }
+.work-guide.is-tabs a[aria-selected="false"] .guide-title svg { opacity: 0.75; }
+.work-guide.is-tabs .guide-arrow { display: none; }
+.work-guide.is-tabs a:focus-visible { outline: 3px solid var(--yellow); outline-offset: -6px; }
+@media (hover: hover) { .work-guide.is-tabs a[aria-selected="false"]:hover { color: var(--text); } }
+@media (max-width: 960px) {
+  .cases.is-stack { margin: 0 12px 12px 0; }
+  .cases.is-stack::before { transform: translate(6px, 6px); } .cases.is-stack::after { transform: translate(12px, 12px); }
+  .cases.is-stack > .project { padding: var(--s-4); border-radius: var(--radius); }
+  .cases.is-stack .p-links { column-gap: var(--s-4); }
+  .work-guide.is-tabs { margin-bottom: var(--s-4); gap: var(--s-2); align-items: stretch; }
+  .work-guide.is-tabs a { border-radius: 12px; border-bottom: 3px solid var(--line); min-height: 56px; }
+  .work-guide.is-tabs a + a { border-top: 3px solid var(--line); }
+  .work-guide.is-tabs a[aria-selected="true"] { background: var(--pa); color: var(--ink); border-bottom-color: var(--line); padding-bottom: var(--s-3); box-shadow: var(--shadow-sm) var(--line); }
+  .work-guide.is-tabs a[aria-selected="true"] .guide-out { color: var(--ink); }
+}
+@media (min-width: 961px) and (max-width: 1100px) { .cases.is-stack > .project { padding: var(--s-5); } .cases.is-stack .p-links { column-gap: var(--s-4); } }
+@media (max-width: 520px) { .cases.is-stack { margin: 0 8px 12px 0; } .cases.is-stack > .project { padding: var(--s-3); } .cases.is-stack .p-links { column-gap: 10px; } }
+@media print { .cases.is-stack > .project.is-off { display: grid; } .cases.is-stack::before, .cases.is-stack::after, .deck-view { display: none; } }
+
+/* Career route (About): the journey's line fills as the section crosses the screen. Decorative, mouse only, and only
+   where the browser ties it to the scroll position itself. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .journey { position: relative; }
+    .journey::before {
+      content: ""; position: absolute; left: 6px; top: 22px; bottom: 30px; width: 4px; background: var(--green); transform-origin: top center;
+      animation: mo-route linear both; animation-timeline: view(); animation-range: entry 40% cover 60%; pointer-events: none;
+    }
+  }
+}
+@keyframes mo-route { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Phone and tablet first screen (Alan, Jan 2, 2027; the same rule as Concept 1): the headline and the qualification
+   paragraph lead and the badge is smaller. From 700px the badge hangs from the header on the left of the text, as on
+   the desktop bench. Below 700px the text leads and the badge hangs from a short rail under the labels. */
+@media (max-width: 960px) {
+  .lanyard { --bw: 216px; }
+  .badge-photo { width: 116px; height: 116px; }
+  .badge-name { font-size: 2rem; }
+  .badge-big { font-size: 3.1rem; margin-top: 20px; }
+}
+@media (min-width: 700px) and (max-width: 960px) {
+  .bench .hero-grid { grid-template-columns: 216px minmax(0, 1fr); gap: 36px; }
+  .bench .hero-grid > :first-child { grid-column: 2; grid-row: 1; }
+  .bench .lanyard { grid-column: 1; grid-row: 1; order: 0; --rope: 96px; }
+}
+@media (max-width: 699px) {
+  .hero { padding-top: 24px; }
+  .hero .kicker { margin-bottom: var(--s-5); }
+  .hero .intro { margin-top: var(--s-5); }
+  .hero-actions { row-gap: var(--s-5); }
+  .lanyard { order: 0; --rope: 48px; margin-top: 4px; }
+  .lanyard::before { content: ""; position: absolute; left: 50%; top: -3px; width: 120px; height: 0; border-top: 3px solid var(--line); border-radius: 2px; transform: translateX(-50%); }
+}
+@media (max-width: 360px) { .hero { padding-top: 16px; } .hero .kicker { margin-bottom: var(--s-4); } .hero .intro { margin-top: var(--s-4); font-size: 1rem; line-height: 1.55; } }
+@media print { .lanyard::before { display: none; } }
