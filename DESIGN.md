@@ -184,3 +184,24 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
 
    For a change to loading, images, video or scripts, also run `node tools/perf-check.mjs` (what is downloaded and when, theme switch, enlarge, previews, focus return, reduced motion, cached second visit) and, with the same worktree, `node tools/perf-bench.mjs --before /tmp/before --after . --profile mobile --runs 5` (then `--profile desktop`), with nothing else running. For intentional performance improvements, define the affected metric and a meaningful target before benchmarking; report the median, spread and browser/network conditions for both builds. Overlapping ranges mean the measured change may be noise, not that an otherwise useful and regression-free fix must be rejected. Repeat comparable runs when uncertain, report inconclusive evidence honestly, and investigate reproducible material regressions before release. The functional regression checks must still pass. `node tools/perf-bench.mjs --cold-warm` compares a first visit with a cached second one: page load, then the first preview. After changing a check, run `node tools/perf-check-broken.mjs`: each check has to fail on a copy of the site broken in the way it guards against (Dec 26, 2026).
 - **Contact board and About headline (Dec 7, from a retro device-style contact page Alan liked, redrawn in this style):** Contact is a device panel: a screen (Orlando time via Intl, status, or location; tap it to cycle three colour skins), pin and clock keys and a vertical fader that pick the screen channel, a round Work key, a decorative speaker grille, big Email and Resume blocks with mono captions, and LinkedIn / GitHub / email / top keys. Channel changes play a ~0.6s canvas screen glitch (offset slices, chunky pixels out and back in, slices settle; Alan liked the reference's); a fourth channel shows a dotted AM monogram. While on screen it cycles every 2.1s (Dec 23, 2026) with a pause key on the screen (WCAG 2.2.2) and runs under reduced motion like the typewriter. Keys press down 3px on :active (off under reduced motion). The About statement highlights "how things work" in yellow and boxes "better" in a tilted green block; the Experience title carries the pink ring. No phone number anywhere; the email is the one on the public résumé.
+
+## Concept 3: analyst workbench (Jan 2, 2027; one of three directions, draft only)
+
+Same tokens, type, copy and facts. What differs from Concept 1:
+
+- **Hero as a bench.** A flat dot-grid mat behind the hero and Selected Work. On desktop the badge is the signature
+  object on the left (288px), the copy beside it; the three hero facts are label cards set slightly askew.
+- **Badge material.** The card has thickness (faces 3px proud of a core), a matte grain and one light band that slides
+  as it turns; with a mouse it leans toward the pointer. Not on touch, not under Reduce Motion. This is the only lit
+  object on the site and the only gradient this concept adds; the flat rule for the interface stands.
+- **Selected Work as a stack of case files.** One project open in front, two coloured plates behind, the three
+  shortcuts as its tabs (each names its outcome and status). Order is fixed: Adequate, Draft Assistant, Financial
+  Analytics. Arrow keys, Home and End move between tabs; a pointer press brings the file forward over 220ms, a key
+  press and Reduce Motion move nothing. Any link to a project, and the address hash, opens that file first.
+- **Flat index always there.** The Stack / List switch shows all three projects as the plain list and is kept for the
+  visit. Without scripts and in print the page is that list: the switch never shows and the shortcuts are plain links.
+- **Career route.** In About the journey's line fills as the section crosses the screen (mouse only, scroll-linked CSS).
+- Phone and tablet first screen: as Concept 1 (headline and qualifications lead, compact badge), badge on the left from 700px.
+
+Checks: `node tools/motion-check.mjs` (groups `concept`, `first`, `noscript` cover the stack). `layout-check` and
+`perf-check` were written for the flat page and run in the List view; `DECK=stack` runs them on the stack.

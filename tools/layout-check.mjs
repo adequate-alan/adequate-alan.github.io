@@ -3,6 +3,8 @@
 // to the resume and contact, real touch areas, keyboard focus and quick taps on the phone menu. Exit code 1 when something fails.
 //   node tools/layout-check.mjs [folder, default .]
 // Emulated widths and touch, not real devices.
+// Concept 3: the checks written for the flat page run in the List view (all three projects showing), unless DECK=stack.
+// The stack itself is covered by motion-check's concept group.
 import { resolve, join } from "node:path";
 import { readFile } from "node:fs/promises";
 import { network, chromium, SITE } from "./perf-serve.mjs";
@@ -16,6 +18,7 @@ const browser = await chromium.launch({ args: net.args, proxy: net.proxy });
 async function open(width, theme, motion = "reduce") {
   const touch = width <= 820;
   const ctx = await browser.newContext({ viewport: { width, height: touch ? 844 : 900 }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: motion });
+  if (process.env.DECK !== "stack") await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("deck")) sessionStorage.setItem("deck", "list"); } catch (e) {} });
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${SITE}/`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready.then(() => 0));

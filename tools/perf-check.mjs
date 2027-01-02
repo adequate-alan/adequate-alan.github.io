@@ -2,6 +2,8 @@
 // the preview recordings. Exit code 1 when something fails.   node tools/perf-check.mjs [folder, default .] [check names, default all]
 // Dec 26: early media loads, a visitor's own pause, focus return, reduced motion and the cached second visit. None of these passes
 // or fails on elapsed time. tools/perf-check-broken.mjs proves they catch what they are for.
+// Concept 3: the checks written for the flat page run in the List view (all three projects showing), unless DECK=stack.
+// The stack itself is covered by motion-check's concept group.
 import { resolve } from "node:path";
 import { network, chromium, SITE, PROFILES } from "./perf-serve.mjs";
 
@@ -16,6 +18,7 @@ async function session({ width = 390, theme = "dark", link = {}, fail = [], init
   try {
     const ctx = await browser.newContext({ ...device, viewport: { ...device.viewport, width }, colorScheme: theme, reducedMotion: motion });
     if (init) await ctx.addInitScript(init);
+    if (process.env.DECK !== "stack") await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("deck")) sessionStorage.setItem("deck", "list"); } catch (e) {} });
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
     await page.goto(`${SITE}/${path}`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready.then(() => 0));

@@ -11,13 +11,16 @@ const dir = resolve(process.argv[2] && !/^[a-z]+$/.test(process.argv[2]) ? proce
 const only = process.argv.slice(2).filter((a) => /^[a-z]+$/.test(a));
 const WIDTHS = [320, 390, 430, 768, 1440, 1920], wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0, count = 0;
+// Concept 3: groups written for the flat page run in the List view; these run on the stack as a visitor first sees it.
+const STACK = ["noscript", "first", "concept", "reveal", "pages", "keys"]; let deckList = false;
 const ok = (pass, what, more = "") => { count++; if (!pass) bad++; console.log(`${pass ? "pass" : "FAIL"}  ${what}${!pass && more !== "" ? ` (${more})` : ""}`); };
 
 const net = await network(dir, {});
 const browser = await chromium.launch({ args: net.args, proxy: net.proxy });
-async function open({ width = 1440, theme = "dark", motion = "no-preference", js = true, path = "", init, touch = width <= 820 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: touch ? 844 : 900 }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: motion, javaScriptEnabled: js });
+async function open({ width = 1440, theme = "dark", motion = "no-preference", js = true, path = "", init, touch = width <= 820, height = touch ? 844 : 900 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: motion, javaScriptEnabled: js });
   if (init) await ctx.addInitScript(init);
+  if (deckList && js) await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("deck")) sessionStorage.setItem("deck", "list"); } catch (e) {} });
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${SITE}/${path}`, { waitUntil: "load" });
@@ -26,7 +29,7 @@ async function open({ width = 1440, theme = "dark", motion = "no-preference", js
   const show = (sel, block = "center") => page.evaluate(([s, b]) => document.querySelector(s).scrollIntoView({ block: b, behavior: "instant" }), [sel, block]);
   return { page, ctx, errors, until, show, close: () => ctx.close() };
 }
-const TITLES = ".work-head > div, .section-label, #contact-h";
+const TITLES = ".work-head > div:not(.deck-view), .section-label, #contact-h";
 // Titles that are covered or mid-reveal right now, and those among them that are on screen.
 const covered = () => [...document.querySelectorAll(".mo-wait, .mo-in")].map((e) => ({ id: (e.closest("section") || e).id, on: e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0, cls: e.className }));
 // Everything that starts to move, as perf-check's recorder does, plus CSS animations by name.
@@ -52,7 +55,103 @@ const groups = {
     ok(r.covered === 0 && r.slabs === 0 && r.titles === 6, "no scripts: all six section titles show, none covered", JSON.stringify(r));
     ok(/Season average\s*3\.92/.test(r.chart) && /Adequate\s*3\.23/.test(r.chart) && /minus \$459K/.test(r.bridge), "no scripts: both charts show their figures", r.chart);
     ok(r.bar && r.links === 3 && !r.wide, "no scripts: the viewer bar stays hidden, resume links work, no sideways scroll");
+    const wb = await page.evaluate(() => ({
+      view: document.getElementById("deck-view").getClientRects().length,
+      cards: [...document.querySelectorAll("#cases .project")].filter((c) => c.getClientRects().length).map((c) => c.id).join(" "),
+      roles: document.querySelectorAll('.work-guide [role], #cases [role="tabpanel"]').length,
+      links: [...document.querySelectorAll(".work-guide a")].map((a) => a.getAttribute("href")).join(" "),
+      stack: document.querySelectorAll(".is-stack, .is-tabs, .is-off").length,
+    }));
+    ok(wb.view === 0 && wb.roles === 0 && wb.stack === 0, "no scripts: the Stack / List switch does not show and nothing is a tab (no control that does nothing)", JSON.stringify(wb));
+    ok(wb.cards === "case-adequate case-draft case-fa" && wb.links === "#case-adequate #case-draft #case-fa", "no scripts: all three projects show in order as a flat list, and the shortcuts are plain links to them", JSON.stringify(wb));
     await close();
+  },
+
+  // First screen (Alan, Jan 2, 2027): on phones and tablets the whole headline and the qualification paragraph show
+  // before any scrolling, clear of the bottom dock, with the header Resume button and one Financial Analytics shortcut.
+  async first() {
+    for (const [width, height] of [[320, 568], [390, 844], [430, 932], [768, 1024]]) for (const theme of ["dark", "light"]) {
+      const { page, close } = await open({ width, height, theme, touch: true });
+      const r = await page.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect(), seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+        const dock = document.querySelector(".dock"), floor = dock && seen(dock) ? box(dock).top : innerHeight;
+        const h1 = box(document.getElementById("hero-h")), intro = document.querySelector(".hero .intro"), ib = box(intro);
+        const resume = [...document.querySelectorAll('.site-header a[href^="resume/"]')].filter(seen).map(box)[0];
+        const fa = [...document.querySelectorAll('.hero a[href="#case-fa"]')].filter(seen);
+        const badge = document.querySelector("#lanyard .badge");
+        return { floor: Math.round(floor), h1: [Math.round(h1.top), Math.round(h1.bottom)], intro: [Math.round(ib.top), Math.round(ib.bottom)],
+          text: /UCF finance graduate/.test(intro.textContent) && /computer science/.test(intro.textContent) && /three years/.test(intro.textContent),
+          resume: !!resume && resume.top >= 0 && resume.bottom <= innerHeight && resume.height >= 30, fa: fa.length, faTop: fa[0] ? Math.round(box(fa[0]).top) : -1, faH: fa[0] ? Math.round(box(fa[0]).height) : 0,
+          badge: badge ? Math.round(box(badge).width) : 0, badgeTop: badge ? Math.round(box(badge).top) : -1, h1Clip: document.getElementById("hero-h").scrollWidth > document.getElementById("hero-h").clientWidth + 1,
+          wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+      });
+      ok(r.h1[0] >= 0 && r.h1[1] <= r.floor && !r.h1Clip && r.text && r.intro[0] > 0 && r.intro[1] <= r.floor,
+        `${width}x${height} ${theme}: the whole headline and qualification paragraph show on the first screen, above the dock`, JSON.stringify(r));
+      ok(r.resume && r.fa === 1 && r.faH >= 44 && !r.wide && r.badge > 0 && r.badge <= 232,
+        `${width}x${height} ${theme}: header Resume shows, one Financial Analytics shortcut, compact badge, no sideways scroll`, JSON.stringify(r));
+      await close();
+    }
+    const { page, close } = await open({ width: 1440 });
+    const d = await page.evaluate(() => ({ fa: [...document.querySelectorAll('.hero a[href="#case-fa"]')].filter((e) => e.getClientRects().length).length, rail: getComputedStyle(document.getElementById("lanyard"), "::before").content }));
+    ok(d.fa === 1 && d.rail === "none", "1440: one Financial Analytics shortcut and no badge rail (desktop keeps its layout)", JSON.stringify(d));
+    await close();
+  },
+
+  // Concept 3, the workbench: the project stack, its tabs, the flat list, and links into a project behind the front one.
+  async concept() {
+    for (const width of [1440, 390]) {
+      const s = await open({ width, init: recorder }), page = s.page;
+      const state = () => page.evaluate(() => ({
+        shown: [...document.querySelectorAll("#cases .project")].filter((c) => c.getClientRects().length).map((c) => c.id).join(" "),
+        sel: [...document.querySelectorAll(".work-guide a")].map((a) => a.getAttribute("aria-selected")).join(" "),
+        tabstops: [...document.querySelectorAll(".work-guide a")].filter((a) => a.tabIndex === 0).length,
+        roles: [document.querySelector(".work-guide").getAttribute("role"), document.querySelector("#case-draft").getAttribute("role")].join(" "),
+        pressed: [...document.querySelectorAll("#deck-view button")].map((b) => b.getAttribute("aria-pressed")).join(" "),
+        focus: document.activeElement.getAttribute("href") || document.activeElement.id || document.activeElement.tagName,
+        order: [...document.querySelectorAll("#cases .project")].map((c) => c.id).join(" "),
+        wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      }));
+      let r = await state();
+      ok(r.shown === "case-adequate" && r.sel === "true false false" && r.tabstops === 1 && r.roles === "tablist tabpanel" && r.pressed === "true false" && r.order === "case-adequate case-draft case-fa" && !r.wide,
+        `${width}: the stack opens on Adequate, tabs in the permanent order (Adequate, Draft Assistant, Financial Analytics)`, JSON.stringify(r));
+      await s.show(".work-guide"); await page.evaluate(() => { window.moves.length = 0; });
+      await page.focus('.work-guide a[href="#case-adequate"]'); await page.keyboard.press("ArrowRight");
+      r = await state(); const keyMoves = await page.evaluate(() => moves.filter((m) => /^case-|project/.test(m)).join(","));
+      ok(r.shown === "case-draft" && r.sel === "false true false" && r.focus === "#case-draft" && keyMoves === "", `${width}: Arrow Right opens Draft Assistant, focus follows, and a key press moves nothing`, JSON.stringify(r) + keyMoves);
+      await page.keyboard.press("End"); r = await state();
+      ok(r.shown === "case-fa" && r.focus === "#case-fa", `${width}: End opens Financial Analytics`, JSON.stringify(r));
+      await page.keyboard.press("Home");
+      if (width > 820) await page.click('.work-guide a[href="#case-draft"]'); else await page.tap('.work-guide a[href="#case-draft"]');
+      r = await state();
+      ok(r.shown === "case-draft" && !(await page.evaluate(() => location.hash)), `${width}: a press on a tab opens its project without jumping the page`, JSON.stringify(r));
+      // A link elsewhere to a project behind the front one opens it first.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.evaluate(() => document.querySelector('.hero a[href="#case-fa"]').click());
+      await s.until(() => { const b = document.getElementById("case-fa").getBoundingClientRect(); return b.height > 0 && b.top < innerHeight && b.bottom > 0; }, null, 4000);
+      r = await state(); const land = await page.evaluate(() => { const b = document.getElementById("case-fa").getBoundingClientRect(); return b.height > 0 && b.top < innerHeight && b.bottom > 0; });
+      ok(r.shown === "case-fa" && land, `${width}: the hero's Financial Analytics shortcut opens that file and lands on it`, JSON.stringify(r));
+      // The flat list.
+      await s.show("#deck-view"); await page.click('#deck-view [data-deck="list"]'); r = await state();
+      ok(r.shown === "case-adequate case-draft case-fa" && r.roles === " " && r.pressed === "false true" && r.sel === "  " && !r.wide, `${width}: List shows all three projects in order and the shortcuts are plain links again`, JSON.stringify(r));
+      await page.reload({ waitUntil: "load" }); r = await state();
+      ok(r.pressed === "false true" && r.shown === "case-adequate case-draft case-fa", `${width}: the List choice is kept for the visit`, JSON.stringify(r));
+      await page.click('#deck-view [data-deck="stack"]'); r = await state();
+      ok(r.shown === "case-fa" && r.pressed === "true false" && s.errors.length === 0, `${width}: Stack comes back on the project in the address, no script errors`, JSON.stringify(r) + s.errors.join(";"));
+      await s.close();
+    }
+    // The chart inside a project that was behind still answers once it is brought forward.
+    const s = await open({ width: 1440 }), page = s.page;
+    await page.focus('.work-guide a[href="#case-adequate"]'); await page.keyboard.press("End");
+    await s.show(".fa-chips"); await page.click('.fa-chips [data-view="lines"]');
+    const fa = await page.evaluate(() => ({ pressed: document.querySelector('.fa-chips [data-view="lines"]').getAttribute("aria-pressed"), pill: document.querySelector(".fa-chips .bt-pill") ? document.querySelector(".fa-chips .bt-pill").getBoundingClientRect().width : -1 }));
+    ok(fa.pressed === "true" && fa.pill !== 0, "1440: Financial Analytics' chart switch works after its file is brought forward", JSON.stringify(fa));
+    // Reduce Motion and the badge: no hover tilt, drag still works (checked in kept).
+    await s.close();
+    const q = await open({ width: 1440, motion: "reduce", init: recorder });
+    await q.show(".work-guide"); await q.page.evaluate(() => { window.moves.length = 0; }); await q.page.click('.work-guide a[href="#case-draft"]');
+    const qm = await q.page.evaluate(() => ({ moves: moves.filter((m) => /^case-|project/.test(m)).join(","), shown: [...document.querySelectorAll("#cases .project")].filter((c) => c.getClientRects().length).map((c) => c.id).join(" ") }));
+    ok(qm.shown === "case-draft" && qm.moves === "", "Reduce Motion: a tab press switches the project with no movement", JSON.stringify(qm));
+    await q.close();
   },
 
   // Section titles: covered only while below the screen, revealed once, never on touch or under Reduce Motion.
@@ -61,7 +160,7 @@ const groups = {
     const first = await s.page.evaluate(covered);
     ok(first.length > 0 && first.every((c) => !c.on && /mo-wait/.test(c.cls)), "desktop: titles below the screen wait, none in view is covered", JSON.stringify(first));
     const seen = [];
-    for (const id of ["work", "experience", "skills", "education", "about", "contact"]) {
+    for (const id of await s.page.evaluate(() => [...document.querySelectorAll("main > section")].slice(1).map((x) => x.id))) {
       await s.show(`#${id} h2`);
       const ran = await s.until((i) => { const e = document.querySelector(`#${i} .mo-in, #${i}.mo-in, #${i} h2.mo-in`); return !!e; }, id, 1500);
       const done = await s.until((i) => !document.querySelector(`#${i} .mo-wait, #${i} .mo-in`), id, 2000);
@@ -393,7 +492,7 @@ const groups = {
 };
 
 try {
-  for (const [name, run] of Object.entries(groups)) if (!only.length || only.includes(name)) { console.log(`-- ${name}`); await run(); }
+  for (const [name, run] of Object.entries(groups)) if (!only.length || only.includes(name)) { console.log(`-- ${name}`); deckList = !STACK.includes(name) && process.env.DECK !== "stack"; await run(); }
 } finally { await browser.close(); net.close(); }
 console.log(`${count - bad} of ${count} passed`);
 process.exit(bad ? 1 : 0);
