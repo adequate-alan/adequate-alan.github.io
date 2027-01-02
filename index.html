@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=20261229">
+  <link rel="stylesheet" href="assets/style.css?v=20270102">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -639,8 +639,26 @@
     <form method="dialog"><button class="icon-btn lb-close" aria-label="Close">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button></form>
-    <img id="lightbox-img" src="" alt="">
-    <p class="lb-msg" id="lb-msg" hidden>The screenshot didn&rsquo;t load. Close this and try again, or open the live demo.</p>
+    <div class="lb-stage">
+      <img id="lightbox-img" src="" alt="">
+      <video class="lb-vid" id="lb-vid" controls muted loop playsinline preload="none" hidden></video>
+      <p class="lb-msg" id="lb-msg" hidden>The screenshot didn&rsquo;t load. Close this and try again, or open the live demo.</p>
+    </div>
+    <!-- Case-study viewer (Jan 2, 2027): filled in by the script from the project card, so it only shows with scripts on. -->
+    <div class="lb-bar" id="lb-bar" hidden>
+      <p class="lb-cap" aria-live="polite"><strong id="lb-name"></strong><span id="lb-tag"></span></p>
+      <div class="bt-chips lb-modes" id="lb-modes" role="group" aria-label="Screenshot or screen recording">
+        <span class="bt-pill" aria-hidden="true"></span>
+        <button type="button" aria-pressed="true" data-mode="shot">Screenshot</button>
+        <button type="button" aria-pressed="false" data-mode="vid">Recording</button>
+      </div>
+      <a class="btn btn-sm btn-demo" id="lb-demo" href="#work" rel="noopener">Live demo <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+      <div class="lb-step">
+        <button class="icon-btn lb-prev" id="lb-prev" type="button" aria-label="Previous project"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <span class="lb-count" id="lb-count"></span>
+        <button class="icon-btn lb-next" id="lb-next" type="button" aria-label="Next project"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
   </dialog>
 
   <footer>
@@ -749,7 +767,7 @@
       var lb = document.getElementById("lightbox");
       var lbImg = document.getElementById("lightbox-img");
       var lbX = lb.querySelector(".lb-close");
-      var lbFrom = null, lbBusy = false, lbAnims = [];
+      var lbFrom = null, lbBusy = false, lbAnims = [], lbOpening = null;
       var EASE_OUT = "cubic-bezier(.16, 1, .3, 1)", EASE_MOVE = "cubic-bezier(.4, 0, .2, 1)", EASE_IN = "cubic-bezier(.4, 0, 1, 1)";
       function calm() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
       function play(el, frames, opts) {
@@ -772,11 +790,87 @@
           clip: "inset(" + oy + "px 0px " + hide + "px " + ox + "px)"
         };
       }
-      function openFrom(card) {
-        if (lbBusy || lb.open) return;
-        lbBusy = true; lbFrom = card;
-        // It opens at once on the picture the card already shows, and the full-size file replaces it when it has
-        // arrived (Dec 25: the tap used to wait for that download).
+      // Case-study viewer (Jan 2, 2027; DESIGN.md "Motion experiment", media showcase). The enlarged screenshot names its
+      // project, links its live demo, steps to the other project and can show the card's screen recording at full size
+      // with the browser's own controls. It uses only what the cards already hold. The state changes on the press; a
+      // pointer press then slides the new picture 14px in the direction of travel (shared rule 4), a key press doesn't.
+      var viewer = (function () {
+        var bar = document.getElementById("lb-bar"), vid = document.getElementById("lb-vid"), modes = document.getElementById("lb-modes");
+        var cards = Array.prototype.slice.call(document.querySelectorAll(".shot[data-full]"));
+        var none = { fill: function () {}, stop: function () {} };
+        if (!bar || !vid || !modes || !cards.length) return none;
+        var pill = modes.querySelector(".bt-pill"), btns = modes.querySelectorAll("button"), stage = lb.querySelector(".lb-stage");
+        var TYPES = { mp4: 'video/mp4; codecs="avc1.640028"', webm: 'video/webm; codecs="vp9"' }, slide = null;
+        function place(anim) {
+          var b = modes.querySelector('[aria-pressed="true"]');
+          pill.style.transition = anim && !calm() ? "" : "none";
+          pill.style.width = b.offsetWidth + "px"; pill.style.transform = "translateX(" + b.offsetLeft + "px)";
+        }
+        function clip(card) {
+          var v = card.parentNode.querySelector(".shot-vid");
+          if (!v || !v.canPlayType) return null;
+          var kind = (v.dataset.types || "webm").split(" ").filter(function (k) { return TYPES[k] && v.canPlayType(TYPES[k]); })[0];
+          return kind ? v.dataset.src + current() + "." + kind + (v.dataset.version ? "?v=".concat(v.dataset.version) : "") : null; // the card's own address, so the cache is shared
+        }
+        function mode(m) {
+          var on = m === "vid";
+          btns.forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.mode === "vid") === on ? "true" : "false"); });
+          lb.classList.toggle("lb-fit", on);
+          if (on) {
+            var u = clip(lbFrom);
+            if (vid.getAttribute("src") !== u) vid.setAttribute("src", u);
+            vid.hidden = false;
+            var pr; try { pr = vid.play(); } catch (e) {}
+            if (pr && pr.catch) pr.catch(function () {});   // a refused start leaves the controls to press
+          } else { vid.pause(); vid.hidden = true; }
+        }
+        function stop() {
+          if (slide) { try { slide.cancel(); } catch (e) {} slide = null; }
+          vid.pause(); vid.hidden = true; if (vid.getAttribute("src")) { vid.removeAttribute("src"); vid.load(); }
+          lb.classList.remove("lb-fit");
+          btns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === "shot" ? "true" : "false"); });
+        }
+        function fill(card, failed) {
+          var art = card.closest(".project"), name = art.querySelector("h3"), tag = art.querySelector(".tagline"), demo = art.querySelector(".btn-demo");
+          document.getElementById("lb-name").textContent = name ? name.textContent : "";
+          document.getElementById("lb-tag").textContent = tag ? tag.textContent : "";
+          var a = document.getElementById("lb-demo"); a.hidden = !demo; if (demo) a.href = demo.href;
+          document.getElementById("lb-count").textContent = (cards.indexOf(card) + 1) + " / " + cards.length;
+          document.querySelector(".lb-step").hidden = cards.length < 2;
+          modes.hidden = failed || !clip(card);
+          bar.hidden = false;
+          requestAnimationFrame(function () { place(false); });
+        }
+        function step(dir, byPointer) {
+          if (lbBusy || !lb.open || cards.length < 2) return;
+          var next = cards[(cards.indexOf(lbFrom) + dir + cards.length) % cards.length];
+          stop();
+          show(next).then(function () {
+            if (lbFrom !== next || !byPointer || calm()) return;
+            slide = play(stage, [{ opacity: 0, transform: "translateX(" + 14 * dir + "px)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: EASE_OUT });
+          });
+        }
+        btns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.getAttribute("aria-pressed") === "true") return;
+            mode(b.dataset.mode); place(true);
+          });
+        });
+        document.getElementById("lb-prev").addEventListener("click", function (e) { step(-1, e.detail > 0); });
+        document.getElementById("lb-next").addEventListener("click", function (e) { step(1, e.detail > 0); });
+        // Left and right arrows step too, except on the recording's own controls, where they seek.
+        lb.addEventListener("keydown", function (e) {
+          if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target === vid || e.altKey || e.ctrlKey || e.metaKey) return;
+          e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1, false);
+        });
+        window.addEventListener("resize", function () { if (lb.open) place(false); });
+        return { fill: fill, stop: stop };
+      })();
+
+      // Puts a card's picture in the dialog: at once the one the card already shows, and the full-size file replaces
+      // it when it has arrived (Dec 25: the tap used to wait for that download). Resolves when it can be drawn.
+      function show(card) {
+        lbFrom = card;
         var shown = card.querySelector(".img-" + current()), full = shown.src, quick = shown.naturalWidth > 0;
         lbImg.src = quick ? shown.currentSrc : full;
         lbImg.alt = card.querySelector(".img-light").alt;
@@ -785,10 +879,18 @@
           big.decode().then(function () { if (lbFrom === card && shown.src === full && lbImg.src === shown.currentSrc) lbImg.src = full; }, function () {});
         }
         var ready = lbImg.decode ? lbImg.decode().catch(function () {}) : Promise.resolve();
-        ready.then(function () {
+        return ready.then(function () {
+          if (lbFrom !== card) return;
           // A screenshot that failed keeps its 16:10 frame and says so, instead of collapsing to a strip of alt text.
           var failed = lbImg.complete && !lbImg.naturalWidth;
           lbImg.hidden = failed; document.getElementById("lb-msg").hidden = !failed;
+          viewer.fill(card, failed);
+        });
+      }
+      function openFrom(card) {
+        if (lbBusy || lb.open) return;
+        lbBusy = true;
+        show(card).then(function () {
           stopAll();
           lb.showModal();
           if (calm()) {
@@ -798,9 +900,9 @@
             var f = fromCard();
             if (f) {
               lb.style.transformOrigin = f.origin;
-              play(lb, [{ transform: f.transform, clipPath: f.clip }, { transform: "none", clipPath: "inset(0px)" }], { duration: 240, easing: EASE_OUT });
+              lbOpening = play(lb, [{ transform: f.transform, clipPath: f.clip }, { transform: "none", clipPath: "inset(0px)" }], { duration: 240, easing: EASE_OUT });
             } else {
-              play(lb, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE_OUT });
+              lbOpening = play(lb, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE_OUT });
             }
             play(lb, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE_OUT, pseudoElement: "::backdrop" });
             play(lbX, [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 160, delay: 140, easing: EASE_OUT, fill: "backwards" });
@@ -811,21 +913,30 @@
       function closeLb() {
         if (lbBusy || !lb.open) return;
         lbBusy = true;
+        // Closed while it is still growing (Jan 2, 2027: it used to jump to full size first): it turns round from
+        // where it is on screen now, and the way back takes only as long as the part it had covered.
+        var mid = null;
+        if (lbOpening && lbOpening.playState === "running") {
+          var cs = getComputedStyle(lb), bd = getComputedStyle(lb, "::backdrop");
+          mid = { transform: cs.transform, clipPath: cs.clipPath, opacity: cs.opacity, back: bd ? bd.opacity : "1", part: Math.max(0.35, Math.min(1, (lbOpening.currentTime || 0) / 240)) };
+        }
+        lbOpening = null;
         stopAll();
+        viewer.stop();
         var done = function () { lbBusy = false; stopAll(); lb.style.transformOrigin = ""; if (lb.open) lb.close(); };
         var main;
         if (calm()) {
           main = play(lb, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_IN, fill: "forwards" });
           play(lb, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_IN, fill: "forwards", pseudoElement: "::backdrop" });
         } else {
-          var f = fromCard();
+          var f = fromCard(), ms = 170 * (mid ? mid.part : 1);
           if (f) {
             lb.style.transformOrigin = f.origin;
-            main = play(lb, [{ transform: "none", clipPath: "inset(0px)" }, { transform: f.transform, clipPath: f.clip }], { duration: 170, easing: EASE_MOVE, fill: "forwards" });
+            main = play(lb, [mid ? { transform: mid.transform, clipPath: mid.clipPath } : { transform: "none", clipPath: "inset(0px)" }, { transform: f.transform, clipPath: f.clip }], { duration: ms, easing: EASE_MOVE, fill: "forwards" });
           } else {
-            main = play(lb, [{ opacity: 1 }, { opacity: 0, transform: "scale(.96)" }], { duration: 170, easing: EASE_IN, fill: "forwards" });
+            main = play(lb, [mid ? { opacity: mid.opacity, transform: mid.transform } : { opacity: 1 }, { opacity: 0, transform: "scale(.96)" }], { duration: ms, easing: EASE_IN, fill: "forwards" });
           }
-          play(lb, [{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: EASE_IN, fill: "forwards", pseudoElement: "::backdrop" });
+          play(lb, [{ opacity: mid ? mid.back : 1 }, { opacity: 0 }], { duration: ms, easing: EASE_IN, fill: "forwards", pseudoElement: "::backdrop" });
         }
         if (main && main.finished) main.finished.then(done, done); else done();
       }
@@ -839,7 +950,8 @@
       lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
       lb.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); closeLb(); });
       lb.addEventListener("cancel", function (e) { e.preventDefault(); closeLb(); });
-      lb.addEventListener("close", function () { stopAll(); lbBusy = false; lb.style.transformOrigin = ""; });
+      // The browser gives focus back to the card that opened it, also after a step to the other project.
+      lb.addEventListener("close", function () { stopAll(); lbBusy = false; lbOpening = null; lb.style.transformOrigin = ""; viewer.stop(); });
 
       // Lanyard badge (Dec 7, rebuilt after Alan asked for physics closer to the reference site). A 2D position-based
       // simulation: the strap is a chain of N points hanging from the header (each link resists stretching through a
@@ -1336,6 +1448,42 @@
           if (el) io.observe(el);
         });
       }
+
+      // Section title reveals (Jan 2, 2027; DESIGN.md "Motion experiment"). Each section title, once: its accent slab
+      // draws back as the title scrolls in (style.css, .mo-wait / .mo-in). It is set up after the page has loaded and
+      // any saved scroll position is back, and only for titles that are below the screen at that moment, so nothing
+      // in view is ever covered and a reload or Back never replays it. Mouse or trackpad only; not under Reduce
+      // Motion, not without IntersectionObserver, not in print. Leaving any of those conditions uncovers everything.
+      (function () {
+        if (!("IntersectionObserver" in window) || !window.matchMedia) return;
+        var still = matchMedia("(prefers-reduced-motion: reduce)"), fine = matchMedia("(hover: hover) and (pointer: fine)");
+        if (still.matches || !fine.matches) return;
+        var waiting = [], seen = null;
+        function clear(el) { el.classList.remove("mo-wait", "mo-in"); }
+        function bare() { if (seen) seen.disconnect(); waiting.forEach(clear); waiting = []; }
+        function setup() {
+          if (still.matches || !fine.matches) return;
+          seen = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              var el = e.target; seen.unobserve(el);
+              el.classList.remove("mo-wait"); el.classList.add("mo-in");
+              var n = el.matches(".work-head > div") ? 2 : 1;   // the slab, and the number beside Selected Work
+              el.addEventListener("animationend", function () { if (--n <= 0) clear(el); });
+              setTimeout(function () { clear(el); }, 600);    // a tab that was hidden meanwhile still ends uncovered
+            });
+          }, { rootMargin: "0px 0px -6% 0px" });
+          document.querySelectorAll(".work-head > div, .section-label, #contact-h").forEach(function (el) {
+            if (el.getBoundingClientRect().top < window.innerHeight) return;
+            el.classList.add("mo-wait"); waiting.push(el); seen.observe(el);
+          });
+        }
+        if (document.readyState === "complete") requestAnimationFrame(setup);
+        else window.addEventListener("load", function () { requestAnimationFrame(setup); });
+        still.addEventListener && still.addEventListener("change", bare);
+        fine.addEventListener && fine.addEventListener("change", bare);
+        window.addEventListener("beforeprint", bare);
+      })();
     })();
 
       /* Adequate backtest explorer (Dec 7). Figures from the Dec 23, 2026 accuracy report (Adequate main 26d4113): mean
@@ -1370,12 +1518,19 @@
           if (reduce.matches) return;
           rows.querySelectorAll(".bar i").forEach(function (i) { i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" }); });
         }
+        // Jan 2, 2027: after a pointer press the new rows also rise 4px and fade in together over 160ms (no stagger).
+        // Every label and figure is in place from the first frame; a key press keeps the motion it already had.
+        function settle() {
+          if (reduce.matches) return;
+          rows.querySelectorAll(".bt-g").forEach(function (g) { g.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: "cubic-bezier(.16,1,.3,1)" }); });
+        }
         btns.forEach(function (b) {
-          b.addEventListener("click", function () {
+          b.addEventListener("click", function (e) {
             if (b.getAttribute("aria-pressed") === "true") return;
             btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
             place(b, true);
             rows.innerHTML = html(b.dataset.split); grow();
+            if (e.detail > 0) settle();
           });
         });
         rows.innerHTML = html("all");
@@ -1480,6 +1635,15 @@
         var reduce = matchMedia("(prefers-reduced-motion: reduce)");
         function place(b, anim) { pill.style.transition = anim && !reduce.matches ? "" : "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = "translateX(" + b.offsetLeft + "px)"; }
         function cur() { return chips.querySelector('[aria-pressed="true"]'); }
+        // Jan 2, 2027: going back to Total, the bridge's three bars grow from where each one starts (the zero line, or
+        // the end of the bar before), the same 240ms as the product bars, so both directions of the switch match. Axis,
+        // labels and figures are there from the first frame. A quick second press cancels the run it interrupts.
+        var runs = [];
+        function grow(list) {
+          runs.forEach(function (a) { try { a.cancel(); } catch (e) {} }); runs = [];
+          if (reduce.matches) return;
+          list.forEach(function (i) { if (i.animate) runs.push(i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" })); });
+        }
         btns.forEach(function (b) {
           b.addEventListener("click", function () {
             if (b.getAttribute("aria-pressed") === "true") return;
@@ -1487,7 +1651,7 @@
             place(b, true);
             var showLines = b.dataset.view === "lines";
             lines.hidden = !showLines; bridge.hidden = showLines;
-            if (showLines && !reduce.matches) lines.querySelectorAll(".bar i").forEach(function (i) { i.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" }); });
+            grow(showLines ? lines.querySelectorAll(".bar i") : bridge.querySelectorAll("rect"));
           });
         });
         requestAnimationFrame(function () { place(cur(), false); });

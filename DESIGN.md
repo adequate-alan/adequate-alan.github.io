@@ -54,7 +54,7 @@ A bold neo-brutalist look inspired by jellykit.site (Alan, Dec 2, 2026): colour 
 
 - **One brutalist mode.** Colour blocks and hard shadows only. Never mix in soft shadows, gradients, glass, alpha borders or a second style.
 - **The blocks mean something.** Yellow marks the current nav item and highlighted words, the hero headline in both themes included (Alan, Dec 23, 2026), green the primary action, pink callouts; each project card and shortcut has its approved accent: Adequate soft red (`pa-red`, #F57E7B), Draft Assistant gold (`pa-gold`, #EFB528), Financial Analytics white (`pa-white`, #FFFFFF). The Selected Work highlight uses the same soft red as Adequate on both themes (Dec 23, 2026).
-- Explicitly rejected: staggered card reveals, scroll-triggered animation, parallax, buzzwords, exaggerated claims.
+- Explicitly rejected: staggered card reveals, scroll-triggered animation, parallax, buzzwords, exaggerated claims. One narrow, dated exception for scroll motion is recorded under "Motion experiment (Jan 2, 2027)"; outside it the rejection stands.
 
 ## Typography
 
@@ -126,7 +126,24 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Project preview loops (Dec 7, 2026):** each live project's browser frame holds a muted WebM screen recording (`assets/video/<app>-<theme>.webm`, 960x600, 11-16 s, made with the anonymous Demo League for Adequate). It loads only when first played, plays whenever 60% of the frame is in view (every device, also under Reduce Motion, Alan's call Dec 7, like the typewriter and board) and fades in over 200ms on top of the still screenshot. A round play/pause button in the frame's bar always works and keeps the visitor's choice. A card scrolled past before its recording ever played stops the download; one that has played keeps its place (Dec 25, 2026). Re-record when the apps change, the same way as the thumbnails.
 - **Project screenshots (Dec 25, 2026):** only the current theme's file is downloaded, 1200px wide on the card (`<app>-<theme>-1200.webp`) and 1920px when enlarged. A theme switch keeps the old picture up until the new one is ready. When a thumbnail changes, regenerate its 1200px copy (WebP quality 90) and bump `?v=` on both.
 - **Backtest explorer (Dec 7, 2026):** chip switch (All, By position, By season; "By week" until Dec 23, 2026) with the sliding pill; bars grow 240ms on first view and on switch; Reduce Motion: no growth or slide. Figures come from one backtest report (Dec 23, 2026: 2,107 forecasts from 2023 and 2026 through Week 15, seasons not used for tuning); update them together, with the hero figure and the résumé.
-- **Never:** staggered card reveals, scroll-triggered animations, parallax.
+- **Never:** staggered card reveals, scroll-triggered animations, parallax, except exactly what the next section allows.
+
+### Motion experiment (Jan 2, 2027)
+
+A narrow exception Alan asked for on Jan 2, 2027 ("restrained, approved motion experiment"), after a reel that named seven techniques. It is an experiment in a draft PR until he approves it; if he drops it, delete this section and the "Motion experiment" block at the end of `assets/style.css`. Every earlier decision stays: dark-first neo-brutal blocks, full-width Archivo 900, hard shadows, solid accents, no gradients or glass, and all approved interactions (badge, typewriter, nav and dock, previews, lightbox, charts, contact board, theme).
+
+What is allowed, and nothing beyond it:
+
+- **Section titles (scroll, once each).** While a section title is still below the screen, a solid slab in that section's accent lies over it; as it scrolls in, the slab draws back to its right edge (`transform: scaleX`, inside its own box). Selected Work is the one editorial reveal, 320ms, and its number rises 6px beside it; the other five titles take 220ms. One element per section: cards, lists and body copy never reveal, and nothing staggers. The script covers only titles that are off screen after the page has loaded, so a title in view, a reload at a saved position, an address with a hash and Back never show a covered title or replay it.
+- **Depth plate (parallax, decorative only).** Behind the two project screenshots the accent block that was the frame's hard shadow is its own layer and drifts 6px (5 to 11px offset, 8px at rest as before) while the card crosses the screen, tied to the scroll position by CSS (`animation-timeline: view()`), with no script and no scroll listener. The picture, text and button never move. Where the browser lacks scroll timelines the frame keeps its plain shadow.
+- **Who gets them:** mouse or trackpad (`hover: hover` and `pointer: fine`), the plate also only from 961px wide. Never on touch screens, under Reduce Motion, in print or without scripts (the plate needs none but follows the same media rules). Utility pages (Privacy, 404) stay static.
+- **Case-study viewer.** The enlarged screenshot also shows the project's name and tagline (read from its card), its Live demo link, a step to the other project (arrows, or the left and right keys) and a Screenshot / Recording switch that plays the card's own screen recording at full size, muted, with the browser's controls. A pointer step slides the new picture 14px (shared rule 4); a key press doesn't. Closing unloads the recording and returns focus to the card that opened it. Only existing public screenshots and recordings.
+- **Interrupted lightbox.** Closed while still growing, it turns round from where it is on screen and the way back is proportionally shorter. It never jumps to full size first.
+- **Charts.** After a pointer press on a backtest split the new rows rise 4px and fade in together over 160ms beside the existing bar growth; going back to Total, the variance bridge's bars grow from their own starting edge over 240ms, as the product bars already did. Labels, axes and figures are in place from the first frame; nothing counts up. A key press adds no new motion, and a quick second press cancels the run it interrupts.
+- **Shortcut arrows.** On hover the arrow of a project shortcut or journey link moves 2px the way the link goes (100ms).
+- **Left out on purpose:** page transitions between the site's pages, any new motion on the hero (typewriter and badge are enough), cursor followers or a custom cursor, scroll hijacking, card or list cascades, new looping animation, and any scroll motion on phones.
+- **Tokens:** `--ease-out`, `--ease-exit`, `--dur-hover` 100, `--dur-select` 140, `--dur-slide` 180, `--dur-panel` 220, `--dur-editorial` 320 (used once).
+- **Check:** `node tools/motion-check.mjs` (about three minutes): no-script page, reveals, plate, chart figures and ARIA, viewer and interruption, the approved interactions, keyboard and history, utility pages, sideways scroll and layout shift at 320, 390, 430, 768, 1440 and 1920 in both themes.
 
 ## UI checklist exceptions
 
@@ -158,6 +175,8 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
    ```
 
    It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.
+
+   For a motion change, also run `node tools/motion-check.mjs` (Jan 2, 2027).
 
    For a layout or navigation change, also run `node tools/layout-check.mjs` (about a minute): both themes at 320, 375, 414,
    768, 1024, 1280, 1440 and 1920 for sideways scroll and cut-off text, plus project actions, card balance, the resume and
