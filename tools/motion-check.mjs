@@ -52,6 +52,15 @@ const groups = {
     ok(r.covered === 0 && r.slabs === 0 && r.titles === 6, "no scripts: all six section titles show, none covered", JSON.stringify(r));
     ok(/Season average\s*3\.92/.test(r.chart) && /Adequate\s*3\.23/.test(r.chart) && /minus \$459K/.test(r.bridge), "no scripts: both charts show their figures", r.chart);
     ok(r.bar && r.links === 3 && !r.wide, "no scripts: the viewer bar stays hidden, resume links work, no sideways scroll");
+    const ev = await page.evaluate(() => ({
+      groups: document.querySelectorAll(".ev").length,
+      shown: [...document.querySelectorAll(".ev, .ev button")].filter((e) => e.getClientRects().length).length,
+      anchors: ["case-adequate", "case-draft", "case-fa", "bt", "p-adequate"].filter((i) => !document.getElementById(i)),
+      media: [...document.querySelectorAll(".shot img")].filter((i) => i.getClientRects().length).length,
+      sql: !!document.querySelector(".fa-visual pre") && document.querySelector(".fa-visual pre").getClientRects().length > 0,
+    }));
+    ok(ev.groups === 3 && ev.shown === 0, "no scripts: no evidence button shows (none would work)", JSON.stringify(ev));
+    ok(ev.anchors.length === 0 && ev.media >= 2 && ev.sql, "no scripts: case anchors, screenshots and the SQL excerpt are all still there", JSON.stringify(ev));
     await close();
   },
 

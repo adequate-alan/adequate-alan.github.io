@@ -380,7 +380,7 @@
               <li>A valuation engine that reprices assets under different rule sets and compares them with two external market-price sources.</li>
               <li>An automated pipeline that pulls from several APIs, with validation tests before every deployment.</li>
             </ul>
-            <div class="ev" role="group" aria-label="Evidence for Adequate">
+            <div class="ev" hidden role="group" aria-label="Evidence for Adequate">
               <span class="ev-h" aria-hidden="true">See it</span>
               <button type="button" data-ev="rec" data-card="adequate">Watch the recording</button>
               <button type="button" data-ev="enlarge" data-card="adequate">Enlarge the rankings board</button>
@@ -429,7 +429,7 @@
               <li>ETL scripts for three external sources, refreshed daily on a schedule.</li>
               <li>A recommendation engine that ranks options by synergy, composition needs and head-to-head results.</li>
             </ul>
-            <div class="ev" role="group" aria-label="Evidence for Draft Assistant">
+            <div class="ev" hidden role="group" aria-label="Evidence for Draft Assistant">
               <span class="ev-h" aria-hidden="true">See it</span>
               <button type="button" data-ev="rec" data-card="draft">Watch the recording</button>
               <button type="button" data-ev="enlarge" data-card="draft">Enlarge the draft room</button>
@@ -520,7 +520,7 @@
               <li>Traced a $459K shortfall in simulated FY2025 gross profit to below-budget sales <span class="nw">(&minus;$481K)</span> using a SQL variance bridge; gross margin held slightly above budget <span class="nw">(+$23K)</span>.</li>
               <li>A Python pipeline with month-end close controls and a revenue forecast that averaged 2.1% error on held-out simulated FY2025 data versus 2.3% for the baseline. Benchmarked 15 financial ratios against 8 public distributors using SEC filings.</li>
             </ul>
-            <div class="ev" role="group" aria-label="Evidence for Financial Analytics">
+            <div class="ev" hidden role="group" aria-label="Evidence for Financial Analytics">
               <span class="ev-h" aria-hidden="true">See it</span>
               <button type="button" data-ev="chip" data-chip='.fa-chips [data-view="lines"]'>Variance by product line</button>
               <button type="button" data-ev="focus" data-target=".fa-visual pre">Read the SQL</button>
@@ -1031,6 +1031,12 @@
           var t = document.querySelector(b.getAttribute("data-target"));
           if (t) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: "nearest", behavior: smooth }); }
         }
+      });
+      // The groups are hidden in the markup and shown only here, once their handler exists, so a page without
+      // scripts never shows a button that does nothing. Without <dialog> support the two viewer actions are dropped.
+      [].forEach.call(document.querySelectorAll(".ev"), function (g) {
+        if (!lb.showModal) [].forEach.call(g.querySelectorAll('[data-ev="rec"], [data-ev="enlarge"]'), function (b) { b.remove(); });
+        if (g.querySelector("button")) g.hidden = false;
       });
       // Every way out (backdrop, the close button, Escape) shrinks it back into its card; focus returns to the card.
       lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });

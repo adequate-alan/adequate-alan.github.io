@@ -1452,6 +1452,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 .ev button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 @media (hover: hover) { .ev button:hover { background: var(--pa, var(--yellow)); color: var(--ink); } }
 @media (max-width: 600px), (pointer: coarse) { .ev button { min-height: 44px; } }
+.ev[hidden] { display: none; }
 @media print { .ev { display: none; } }
 @media (min-width: 961px) {
   #work .project, #work #case-adequate, #work #case-fa { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: none; gap: var(--s-6); padding: 64px 0; border-top: 3px solid var(--line); }
