@@ -1402,3 +1402,30 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .lightbox.lb-fit img { width: 100%; max-width: 100%; }
   .lb-bar { padding: var(--s-2) var(--s-3); }
 }
+
+/* Phone and tablet first screen (Alan, Jan 2, 2027): the headline and the qualification paragraph lead, the badge is
+   smaller and never pushes them down. From 700px the badge hangs from the header beside the text, as on desktop.
+   Below 700px the text comes first and the badge hangs from a short rail under it. Desktop (961px up) is unchanged. */
+@media (max-width: 960px) {
+  .lanyard { --bw: 216px; }
+  .badge-photo { width: 116px; height: 116px; }
+  .badge-name { font-size: 2rem; }
+  .badge-big { font-size: 3.1rem; margin-top: 20px; }
+}
+@media (min-width: 700px) and (max-width: 960px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) 216px; gap: 32px; }
+  .lanyard { order: 0; --rope: 96px; }
+}
+@media (max-width: 699px) {
+  .hero { padding-top: 24px; }
+  .hero .kicker { margin-bottom: var(--s-5); }
+  .hero .intro { margin-top: var(--s-5); }
+  .hero-actions { row-gap: var(--s-5); }
+  .lanyard { order: 0; --rope: 48px; margin-top: 4px; }
+  .lanyard::before { content: ""; position: absolute; left: 50%; top: -3px; width: 120px; height: 0; border-top: 3px solid var(--line); border-radius: 2px; transform: translateX(-50%); }
+}
+/* The Financial Analytics shortcut sits with the other hero actions on these widths (one link shown at a time). */
+.hero-finance-near { display: none; }
+@media (max-width: 960px) { .hero-finance-near { display: inline-flex; min-height: 44px; } .lanyard .hero-finance-link { display: none; } }
+@media (max-width: 360px) { .hero { padding-top: 16px; } .hero .kicker { margin-bottom: var(--s-4); } .hero .intro { margin-top: var(--s-4); font-size: 1rem; line-height: 1.55; } }
+@media print { .lanyard::before, .hero-finance-near { display: none; } }

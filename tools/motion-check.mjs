@@ -15,8 +15,8 @@ const ok = (pass, what, more = "") => { count++; if (!pass) bad++; console.log(`
 
 const net = await network(dir, {});
 const browser = await chromium.launch({ args: net.args, proxy: net.proxy });
-async function open({ width = 1440, theme = "dark", motion = "no-preference", js = true, path = "", init, touch = width <= 820 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: touch ? 844 : 900 }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: motion, javaScriptEnabled: js });
+async function open({ width = 1440, theme = "dark", motion = "no-preference", js = true, path = "", init, touch = width <= 820, height = touch ? 844 : 900 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: motion, javaScriptEnabled: js });
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -52,6 +52,36 @@ const groups = {
     ok(r.covered === 0 && r.slabs === 0 && r.titles === 6, "no scripts: all six section titles show, none covered", JSON.stringify(r));
     ok(/Season average\s*3\.92/.test(r.chart) && /Adequate\s*3\.23/.test(r.chart) && /minus \$459K/.test(r.bridge), "no scripts: both charts show their figures", r.chart);
     ok(r.bar && r.links === 3 && !r.wide, "no scripts: the viewer bar stays hidden, resume links work, no sideways scroll");
+    await close();
+  },
+
+  // First screen (Alan, Jan 2, 2027): on phones and tablets the whole headline and the qualification paragraph show
+  // before any scrolling, clear of the bottom dock, with the header Resume button and one Financial Analytics shortcut.
+  async first() {
+    for (const [width, height] of [[320, 568], [390, 844], [430, 932], [768, 1024]]) for (const theme of ["dark", "light"]) {
+      const { page, close } = await open({ width, height, theme, touch: true });
+      const r = await page.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect(), seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+        const dock = document.querySelector(".dock"), floor = dock && seen(dock) ? box(dock).top : innerHeight;
+        const h1 = box(document.getElementById("hero-h")), intro = document.querySelector(".hero .intro"), ib = box(intro);
+        const resume = [...document.querySelectorAll('.site-header a[href^="resume/"]')].filter(seen).map(box)[0];
+        const fa = [...document.querySelectorAll('.hero a[href="#case-fa"]')].filter(seen);
+        const badge = document.querySelector("#lanyard .badge");
+        return { floor: Math.round(floor), h1: [Math.round(h1.top), Math.round(h1.bottom)], intro: [Math.round(ib.top), Math.round(ib.bottom)],
+          text: /UCF finance graduate/.test(intro.textContent) && /computer science/.test(intro.textContent) && /three years/.test(intro.textContent),
+          resume: !!resume && resume.top >= 0 && resume.bottom <= innerHeight && resume.height >= 30, fa: fa.length, faTop: fa[0] ? Math.round(box(fa[0]).top) : -1, faH: fa[0] ? Math.round(box(fa[0]).height) : 0,
+          badge: badge ? Math.round(box(badge).width) : 0, badgeTop: badge ? Math.round(box(badge).top) : -1, h1Clip: document.getElementById("hero-h").scrollWidth > document.getElementById("hero-h").clientWidth + 1,
+          wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+      });
+      ok(r.h1[0] >= 0 && r.h1[1] <= r.floor && !r.h1Clip && r.text && r.intro[0] > 0 && r.intro[1] <= r.floor,
+        `${width}x${height} ${theme}: the whole headline and qualification paragraph show on the first screen, above the dock`, JSON.stringify(r));
+      ok(r.resume && r.fa === 1 && r.faH >= 44 && !r.wide && r.badge > 0 && r.badge <= 232,
+        `${width}x${height} ${theme}: header Resume shows, one Financial Analytics shortcut, compact badge, no sideways scroll`, JSON.stringify(r));
+      await close();
+    }
+    const { page, close } = await open({ width: 1440 });
+    const d = await page.evaluate(() => ({ fa: [...document.querySelectorAll('.hero a[href="#case-fa"]')].filter((e) => e.getClientRects().length).length, rail: getComputedStyle(document.getElementById("lanyard"), "::before").content }));
+    ok(d.fa === 1 && d.rail === "none", "1440: one Financial Analytics shortcut and no badge rail (desktop keeps its layout)", JSON.stringify(d));
     await close();
   },
 
