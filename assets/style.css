@@ -1314,3 +1314,161 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   .journey a { flex-wrap: wrap; gap: var(--s-1); padding-block: var(--s-2); }
   .journey a > :first-child { width: 100%; }
 }
+
+/* ==========================================================================
+   Motion experiment (Alan, Jan 2, 2027; DESIGN.md "Motion experiment"). A narrow, dated exception to the "never scroll
+   animation or parallax" rule. Everything here is transform / opacity (or a fixed clip), starts from content that is
+   already on the page, and is skipped without scripts, on touch screens and under Reduce Motion.
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --dur-hover: 100ms; --dur-select: 140ms; --dur-slide: 180ms; --dur-panel: 220ms; --dur-editorial: 320ms;
+}
+
+/* 1. Section titles (one per section, once). While a title is still below the screen its own accent colour lies over it
+   as a solid slab; when it scrolls in, the slab draws back to the right (it shrinks inside its own box, so it can never
+   widen the page). Selected Work is the one longer, editorial
+   reveal (320ms) and its number rises beside it; the other titles take 220ms. Only the script adds .mo-wait, and only
+   to titles that are off screen at that moment, so nothing visible is ever covered. */
+.mo-wait h2, .mo-in h2, h2.mo-wait, h2.mo-in { position: relative; width: fit-content; }
+.mo-wait h2::after, .mo-in h2::after, h2.mo-wait::after, h2.mo-in::after {
+  content: ""; position: absolute; inset: -0.3em -0.36em; background: var(--mo-slab, var(--yellow)); pointer-events: none; transform-origin: right center;
+}
+.mo-in h2::after, h2.mo-in::after { animation: mo-slab var(--dur-panel) var(--ease-out) both; }
+.work-head .mo-in h2::after { animation-duration: var(--dur-editorial); }
+.work-head .mo-wait .idx { opacity: 0; }
+.work-head .mo-in .idx { animation: mo-rise var(--dur-slide) var(--ease-out) both; }
+#work { --mo-slab: #f57e7b; } #experience, #contact { --mo-slab: var(--pink); } #skills { --mo-slab: var(--blue); }
+#education { --mo-slab: var(--yellow); } #about { --mo-slab: var(--green); }
+@keyframes mo-slab { from { transform: none; } to { transform: scaleX(0); } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce), print {
+  .mo-wait h2::after, .mo-in h2::after, h2.mo-wait::after, h2.mo-in::after { content: none; }
+  .work-head .mo-wait .idx { opacity: 1; } .work-head .mo-in .idx { animation: none; }
+}
+
+/* 3. Framed depth on the two project screenshots. The accent plate that used to be the frame's hard shadow is its own
+   layer here and drifts 6px (5px to 11px offset, 8px at rest as before) while the card crosses the screen. Only the
+   plate moves: the picture, the text and the button stay where they are. Mouse or trackpad on a wide screen only, and
+   only where the browser can tie it to the scroll position itself (no script, no scroll listener). */
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shot-wrap::before {
+      content: ""; position: absolute; inset: 0; border-radius: var(--radius); background: var(--pa, var(--line)); pointer-events: none;
+      transform: translate(8px, 8px); animation: mo-plate linear both; animation-timeline: view(); animation-range: cover 0% cover 100%;
+    }
+    .shot-wrap > .shot, .shot-wrap > .shot:hover { box-shadow: none; }
+  }
+}
+@keyframes mo-plate { from { transform: translate(5px, 5px); } to { transform: translate(11px, 11px); } }
+@media print { .shot-wrap::before { content: none; } }
+
+/* 7. Small responses. The arrow on a journey or project shortcut leans the way the link goes; charts settle in. */
+.work-guide .guide-arrow, .journey a svg { transition: transform var(--dur-hover) var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-guide a:hover .guide-arrow { transform: rotate(90deg) translateX(2px); }
+  .journey a:hover svg { transform: translateY(-2px); }
+}
+.fa-bridge rect { transform-box: fill-box; transform-origin: right center; }
+.fa-bridge rect.bar-pos { transform-origin: left center; }
+
+/* 6. The enlarged screenshot is a small case-study viewer: the project's name and tagline, its live demo, a step to
+   the other project and a switch between the screenshot and the screen recording (with the browser's own controls). */
+.lb-stage { display: grid; }
+.lb-stage > * { grid-area: 1 / 1; }
+.lb-vid { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
+.lb-vid[hidden] { display: none; }
+.lb-bar {
+  position: sticky; left: 0; bottom: 0; z-index: 1; box-sizing: border-box; width: var(--lb-w, 100%);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4);
+  background: var(--surface); border-top: 3px solid var(--line); color: var(--text);
+}
+.lb-bar[hidden] { display: none; }
+.lb-cap { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: 0.88rem; line-height: 1.3; color: var(--text-2); }
+.lb-cap strong { display: block; font: 900 1.25rem/1 var(--display); letter-spacing: -0.025em; text-transform: uppercase; color: var(--text); }
+.lb-count { font: 700 0.74rem/1 var(--mono); letter-spacing: 0.08em; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lb-status { order: 9; flex: 1 0 100%; margin: 0; font-size: 0.84rem; color: var(--text); }
+.lb-status[hidden] { display: none; }
+.lb-step { display: inline-flex; align-items: center; gap: var(--s-2); }
+.lb-step .icon-btn svg { width: var(--icon-md); height: var(--icon-md); }
+.lb-step .lb-prev svg { transform: scaleX(-1); }
+.lb-modes { --pa: var(--yellow); flex: none; }
+.lb-step .icon-btn:active { opacity: 0.8; }
+@media (max-width: 600px), (pointer: coarse) {
+  .lb-step .icon-btn { width: 44px; height: 44px; }
+  .lb-modes button { min-height: 38px; } .lb-modes button::after { content: ""; position: absolute; inset: -6px 0; }
+}
+@media (max-width: 700px) {
+  .lightbox.lb-fit img { width: 100%; max-width: 100%; }
+  .lb-bar { padding: var(--s-2) var(--s-3); }
+}
+
+/* ==========================================================================
+   Concept 2: editorial, evidence first (Jan 2, 2027; one of three directions, draft only). Same tokens, type and
+   blocks; a different page: a full-width masthead headline over a ruled brief (intro and resume, the track record,
+   the badge), the sections in the order of a resume (Experience, Education, Selected Work), and each project as a
+   spread: title band, key figures across, the picture beside its findings, evidence actions under them.
+   ========================================================================== */
+.hero .masthead .h1-wrap { margin-bottom: var(--s-6); }
+.brief { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+.brief .intro { margin-top: 0; }
+.brief-lead, .route { min-width: 0; }
+.route h2 { margin: 0 0 var(--s-3); font: 700 0.74rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
+.route ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--line); }
+.route li { border-bottom: 2px solid var(--line); }
+.route a { display: grid; grid-template-columns: 8.5ch minmax(0, 1fr) auto; gap: 2px var(--s-4); align-items: baseline; min-height: 44px; padding: var(--s-3) 0; color: var(--text); text-decoration: none; }
+.route-when { grid-row: 1 / 3; font: 700 0.74rem/1.5 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.route-what { font: 800 1.15rem/1.1 var(--display); font-stretch: 87.5%; text-transform: uppercase; overflow-wrap: anywhere; }
+.route-where { grid-column: 2; font-size: 0.88rem; line-height: 1.4; color: var(--text-2); }
+.route svg { grid-column: 3; grid-row: 1 / 3; align-self: center; width: var(--icon-md); height: var(--icon-md); transform: rotate(90deg); transition: transform var(--dur-hover) var(--ease-out); }
+.route a:is(:hover, :focus-visible) .route-what { text-decoration: underline; text-underline-offset: 3px; }
+.route a:active { opacity: 0.8; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .route a:hover svg { transform: rotate(90deg) translateX(2px); } }
+.hero .brief .lanyard { order: 3; margin-top: 0; --rope: 56px; border-top: 3px solid var(--line); }
+@media (max-width: 520px) { .hero .kicker .name, .hero .kicker .loc { display: inline-block; } }
+@media (min-width: 961px) {
+  .hero .masthead h1 { font-size: min(5.9cqi, 6.2rem); }
+  .brief { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 272px; gap: 0 var(--s-6); border-top: 3px solid var(--line); }
+  .brief-lead, .route { padding-top: var(--s-6); }
+  .hero .brief .lanyard { border-top: 0; --rope: 64px; }
+  .brief .facts { margin-top: var(--s-6); }
+}
+
+/* K&K figures: four across, as large as a project's. */
+.kk-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s-5) 0; }
+.kk-figures .num { font: 900 2rem/1 var(--display); letter-spacing: -0.03em; white-space: nowrap; }
+@media (max-width: 960px) { .kk-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kk-figures li:nth-child(3) { padding-left: 0; border-left: 0; } .kk-figures li:nth-child(n+3) { border-top: 2px solid var(--rule); } }
+@media (max-width: 520px) { .kk-figures { grid-template-columns: 1fr; } .kk-figures li:nth-child(n+3) { border-top-width: 1px; } .kk-figures .num { font-size: 1.5rem; } }
+
+/* Project spreads. */
+#work > .wrap { counter-reset: case; }
+.project { counter-increment: case; }
+.project .p-meta::before { content: "Case " counter(case, decimal-leading-zero); margin-right: var(--s-2); padding: 6px 10px; border: 2px solid var(--line); border-radius: 999px; }
+.project > .p-head { order: 1; } .project > .shot-wrap, .project > .fa-visual { order: 2; } .project > .p-body { order: 3; } .project > .chart { order: 4; }
+.ev { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-5); }
+.ev-h { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); margin-right: var(--s-1); }
+.ev button { position: relative; min-height: 36px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; background: none; color: var(--text); cursor: pointer; font: 700 0.7rem/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; text-align: left; }
+.ev button:active { opacity: 0.8; }
+.ev button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (hover: hover) { .ev button:hover { background: var(--pa, var(--yellow)); color: var(--ink); } }
+@media (max-width: 600px), (pointer: coarse) { .ev button { min-height: 44px; } }
+.ev[hidden] { display: none; }
+@media print { .ev { display: none; } }
+@media (min-width: 961px) {
+  #work .project, #work #case-adequate, #work #case-fa { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: none; gap: var(--s-6); padding: 64px 0; border-top: 3px solid var(--line); }
+  #work .project > .p-head { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); align-items: end; }
+  #work .p-head > * { grid-column: 1; }
+  #work .p-head > .p-meta, #work .p-head > h3 { grid-column: 1 / -1; }
+  #work .p-head > .p-links { grid-column: 2; grid-row: 3; align-self: end; margin-top: 0; justify-content: flex-end; }
+  #work #case-fa .p-head > .tagline { grid-column: 1 / -1; }
+  #work .p-head > .results { grid-column: 1 / -1; margin-top: var(--s-6); }
+  #work .project h3 { font-size: clamp(3.4rem, 6.4vw, 5.4rem); }
+  #work .project .tagline { font-size: 1.25rem; }
+  #work .p-head .results .num { font: 900 2.8rem/1 var(--display); letter-spacing: -0.04em; }
+  #work .p-head .results li { padding-block: var(--s-5); }
+  #work .project > .shot-wrap, #work .project > .fa-visual { grid-column: 1 / 9; grid-row: 2; }
+  #work .project > .p-body { grid-column: 9 / -1; grid-row: 2; }
+  #work #case-adequate > .chart { grid-column: 1 / -1; grid-row: 3; border-bottom: 0; }
+  #work .p-body > .points:first-child { margin-top: 0; }
+}
+@media (max-width: 600px) { .brief .hero-actions { row-gap: var(--s-5); } }

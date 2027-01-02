@@ -135,7 +135,7 @@ const checks = {
       const returned = async () => await until(() => !document.getElementById("lightbox").open) && page.evaluate((s) => document.activeElement === document.querySelector(`${s} .shot`), DRAFT);
       const inside = () => page.evaluate(() => { const a = document.activeElement; return a === document.body || document.getElementById("lightbox").contains(a); });
       const opened = await open(), first = await page.evaluate(() => document.activeElement.classList.contains("lb-close")), kept = [];
-      for (let i = 0; i < 3; i++) { await page.keyboard.press("Tab"); kept.push(await inside()); }
+      for (let i = 0; i < 9; i++) { await page.keyboard.press("Tab"); kept.push(await inside()); } // nine: past every control of the viewer bar (Jan 2, 2027)
       ok(opened && first && kept.every(Boolean), "Space enlarges a screenshot: focus goes to Close and Tab never reaches the page behind");
       await wait(350); await page.focus(".lb-close"); await page.keyboard.press("Enter"); ok(await returned(), "the Close button, by keyboard: focus returns to the card that opened it");
       const again = await open(); await wait(350); await page.mouse.click(4, 450); ok(again && await returned(), "a click outside the picture closes it: focus returns to the card");
