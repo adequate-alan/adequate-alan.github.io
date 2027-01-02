@@ -81,10 +81,10 @@
       <a class="brand" href="#top">Alan Muniz</a>
       <nav class="site-nav" aria-label="Sections">
         <ul>
-          <li><a href="#work">Work</a></li>
           <li><a href="#experience">Experience</a></li>
-          <li><a href="#skills">Skills</a></li>
           <li><a href="#education">Education</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#skills">Skills</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -103,10 +103,10 @@
     </div>
     <nav class="mobile-nav" id="mobile-nav" aria-label="Sections" hidden>
       <ul class="wrap">
-        <li><a href="#work">Work</a></li>
         <li><a href="#experience">Experience</a></li>
-        <li><a href="#skills">Skills</a></li>
         <li><a href="#education">Education</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#skills">Skills</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
@@ -117,9 +117,8 @@
 
     <!-- ===================== Hero ===================== -->
     <section class="hero" id="top" aria-labelledby="hero-h">
-      <div class="wrap hero-grid">
-        <div>
-          <div class="kicker">
+      <div class="wrap masthead">
+        <div class="kicker">
             <span class="name">Alan Muniz</span>
             <span class="loc">Orlando, FL</span>
             <span class="status">Open to opportunities</span>
@@ -134,10 +133,14 @@
               <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
             </button>
           </div>
+      </div>
+      <div class="wrap brief">
+        <div class="brief-lead">
           <p class="intro">I'm a UCF finance graduate with a minor in computer science and three years of financial analysis experience. I'm interested in how finance, technology, and data can be used to solve problems, build better tools, and make more informed decisions.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="resume/Alan_Muniz_Resume.pdf?v=20261226"><svg aria-hidden="true"><use href="#i-doc"/></svg>View resume</a>
             <a class="text-link" href="#work">Explore projects <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+            <a class="text-link hero-finance-link" href="#case-fa">Financial Analytics <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
             <div class="social">
               <a href="https://www.linkedin.com/in/alanvallsmuniz" rel="noopener" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#i-in"/></svg></a>
               <a href="https://github.com/adequate-alan" rel="noopener" aria-label="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a>
@@ -150,6 +153,16 @@
             <div><dt>UCF<svg width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-cap"/></svg></dt><dd>Finance, CS minor<br>Class of 2026</dd></div>
           </dl>
         </div>
+          <!-- Concept 2 (Jan 2, 2027): the track record, oldest first, each stop a link to its section. Same facts as
+               the Experience, Education and Selected Work sections. -->
+          <nav class="route" aria-labelledby="route-h">
+            <h2 id="route-h">Track record</h2>
+            <ol>
+              <li><a href="#experience"><span class="route-when">2022&ndash;2026</span><span class="route-what">Financial Analyst</span><span class="route-where">K&amp;K Tint, Miami, FL</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li><a href="#education"><span class="route-when">May 2026</span><span class="route-what">B.S. Business Administration, Finance</span><span class="route-where">University of Central Florida &middot; Minor in Computer Science</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li><a href="#work"><span class="route-when">Today</span><span class="route-what">Independent projects</span><span class="route-where">Adequate &middot; Draft Assistant &middot; Financial Analytics</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            </ol>
+          </nav>
 
         <!-- Lanyard badge (Dec 7): hangs from the header; drag it to swing, click or press Enter to flip.
              Decorative copy of the hero facts, so the card faces are hidden from screen readers. -->
@@ -184,7 +197,6 @@
             </span>
           </button>
           <p class="lanyard-hint" aria-hidden="true"><span class="hint-drag">Drag the badge &middot; </span><span class="hint-click">Click</span><span class="hint-tap">Tap</span> to flip</p>
-          <a class="text-link hero-finance-link" href="#case-fa">Financial Analytics <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
         </div>
       </div>
       <div class="wrap">
@@ -214,12 +226,83 @@
       </div>
     </section>
 
+    <!-- ===================== Experience ===================== -->
+    <section class="section" id="experience" aria-labelledby="experience-h">
+      <div class="wrap section-grid">
+        <div class="section-label">
+          <span class="idx">01</span>
+          <h2 id="experience-h"><span class="h-ring">Experience</span></h2>
+        </div>
+        <article class="fx-card fx-pink">
+          <div class="role-head">
+            <h3>Financial Analyst</h3>
+            <span class="dates">Dec 2022 – Jan 2026</span>
+          </div>
+          <p class="org">K&amp;K Tint, Miami, FL <span>· Hybrid · Automotive, residential and commercial window tinting</span></p>
+          <!-- Concept 2: the figures from the points below, set out as a row. Keep them in step with those points and the resume. -->
+          <ul class="results kk-figures" aria-label="Key figures">
+            <li><span class="num">$390K</span><span>estimated annualized revenue tracked in Excel</span></li>
+            <li><span class="num">About 30</span><span>jobs a week in daily revenue and expense tracking</span></li>
+            <li><span class="num">12</span><span>expense categories compared with monthly budgets</span></li>
+            <li><span class="num">3</span><span>service lines evaluated for pricing and profitability</span></li>
+          </ul>
+          <ul class="points">
+            <li><strong>Financial reporting.</strong> Tracked daily revenue and operating expenses in Excel for about 30 jobs a week, an estimated $390K in annualized revenue.</li>
+            <li><strong>Budget and variance analysis.</strong> Compared actual expenses with monthly budgets across 12 categories in Excel to explain variances, and checked past forecasts against results to refine later projections.</li>
+            <li><strong>Forecasting.</strong> Forecasted next month&rsquo;s revenue and expenses from six months of historical performance and seasonal demand to support the owner&rsquo;s budgeting and resource allocation.</li>
+            <li><strong>Pricing and profitability.</strong> Evaluated pricing against costs for 3 service lines (tint packages, ceramic, windshield) to assess profitability and recommended pricing adjustments to the owner.</li>
+            <li><strong>Reporting to the owner.</strong> Presented financial results, spending trends and projections directly to the owner to inform budget and spending decisions.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== Education ===================== -->
+    <section class="section" id="education" aria-labelledby="education-h">
+      <div class="wrap section-grid">
+        <div class="section-label">
+          <span class="idx">02</span>
+          <h2 id="education-h"><span class="h-box h-yellow">Education</span></h2>
+        </div>
+        <div>
+          <article class="edu-item fx-card fx-yellow">
+            <div class="role-head">
+              <h3>University of Central Florida</h3>
+              <span class="dates">May 2026</span>
+            </div>
+            <p class="org">B.S. Business Administration, Finance <span>· Minor in Computer Science</span></p>
+            <ul class="points">
+              <li>Coursework: Intermediate Corporate Finance, Commercial Bank Management, Managerial Accounting, Intermediate Microeconomics, Computer Science II.</li>
+              <li>Microsoft Office Specialist: Excel 2019 Expert.</li>
+            </ul>
+          </article>
+          <article class="edu-item edu-projects">
+            <h3>Academic projects</h3>
+            <div class="tomb-grid">
+              <div class="tomb tomb-blue">
+                <p class="tomb-tag">Costco capstone &middot; 2026</p>
+                <p class="tomb-num">$150M</p>
+                <p class="tomb-label">Proposed retail-media platform</p>
+                <p class="tomb-text">Projected cash flows from Costco&rsquo;s 10-K filings and ran NPV analysis at an assigned 8.9% discount rate (WACC) on a team of five that recommended the platform. Ran sensitivity analysis to test how changes in key assumptions affected NPV.</p>
+              </div>
+              <div class="tomb tomb-pink">
+                <p class="tomb-tag">Apple vs. Microsoft &middot; 2025</p>
+                <p class="tomb-num">MSFT</p>
+                <p class="tomb-label">Recommended: Microsoft</p>
+                <p class="tomb-text">DCF, CAPM and WACC valuation built from SEC filings. Recommended based on its financial fundamentals, lower estimated cost of debt and long-term growth opportunities.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== Work ===================== -->
     <section class="section" id="work" aria-labelledby="work-h">
       <div class="wrap">
         <div class="work-head">
           <div>
-            <span class="idx">01</span>
+            <span class="idx">03</span>
             <h2 id="work-h">Selected <span class="h-box h-red">work</span></h2>
           </div>
           <p>Independent projects I designed, built and maintain. Each one is documented and checked by automated tests.</p>
@@ -297,6 +380,13 @@
               <li>A valuation engine that reprices assets under different rule sets and compares them with two external market-price sources.</li>
               <li>An automated pipeline that pulls from several APIs, with validation tests before every deployment.</li>
             </ul>
+            <div class="ev" role="group" aria-label="Evidence for Adequate">
+              <span class="ev-h" aria-hidden="true">See it</span>
+              <button type="button" data-ev="rec" data-card="adequate">Watch the recording</button>
+              <button type="button" data-ev="enlarge" data-card="adequate">Enlarge the rankings board</button>
+              <button type="button" data-ev="chip" data-chip='#bt [data-split="pos"]'>Backtest by position</button>
+              <button type="button" data-ev="chip" data-chip='#bt [data-split="season"]'>Backtest by season</button>
+            </div>
             <details class="built">
               <summary>Details</summary>
               <p class="tools">Python · pandas · NumPy · JavaScript · GitHub Actions · REST APIs</p>
@@ -318,7 +408,7 @@
             </button>
             <button class="vid-toggle" type="button" aria-pressed="false" aria-label="Play a short preview of Draft Assistant" hidden><svg aria-hidden="true" viewBox="0 0 12 12"><path class="ic-play" d="M3 2l7 4-7 4z"/><path class="ic-pause" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
           </div>
-          <div>
+          <div class="p-head">
             <p class="p-meta"><span class="state">Live</span></p>
             <h3 id="p-draft">Draft Assistant</h3>
             <p class="tagline">Statistical analysis, recommendation logic and decision support</p>
@@ -332,11 +422,18 @@
               <li><span class="num">6,792</span><span>matchup records in the dataset</span></li>
               <li><span class="num">934</span><span>automated test cases</span></li>
             </ul>
+          </div>
+          <div class="p-body">
             <ul class="points">
               <li>Converted a nine-sheet Excel workbook into a TypeScript web application with automated daily data refreshes, schema validation and continuous testing.</li>
               <li>ETL scripts for three external sources, refreshed daily on a schedule.</li>
               <li>A recommendation engine that ranks options by synergy, composition needs and head-to-head results.</li>
             </ul>
+            <div class="ev" role="group" aria-label="Evidence for Draft Assistant">
+              <span class="ev-h" aria-hidden="true">See it</span>
+              <button type="button" data-ev="rec" data-card="draft">Watch the recording</button>
+              <button type="button" data-ev="enlarge" data-card="draft">Enlarge the draft room</button>
+            </div>
             <details class="built">
               <summary>Details</summary>
               <p class="tools">TypeScript · React / Next.js · Zod · Vitest · GitHub Actions</p>
@@ -346,10 +443,15 @@
         </article>
 
         <article id="case-fa" tabindex="-1" class="project pa-white" aria-labelledby="p-fa">
-          <div>
+          <div class="p-head">
             <p class="p-meta"><span class="state">SQL &amp; Python complete</span><span class="state pending">Power BI in progress</span></p>
             <h3 id="p-fa" tabindex="-1">Financial Analytics</h3>
             <p class="tagline">FP&amp;A reporting and variance analysis for a simulated distributor</p>
+            <ul class="results" aria-label="Key figures">
+              <li><span class="num">$459K</span><span>simulated gross profit shortfall traced to below-budget sales</span></li>
+              <li><span class="num">13</span><span>automated close and data controls</span></li>
+              <li><span class="num">19</span><span>automated tests passing on every update</span></li>
+            </ul>
           </div>
           <figure class="fa-visual" style="margin:0">
             <h4>Gross profit variance, FY2025</h4>
@@ -412,17 +514,17 @@
 <span class="k">FROM</span> gm</pre>
             <figcaption class="caption">From the project's SQL variance bridge. Fictional company, simulated data.</figcaption>
           </figure>
-          <div>
-            <ul class="results" aria-label="Key figures">
-              <li><span class="num">$459K</span><span>simulated gross profit shortfall traced to below-budget sales</span></li>
-              <li><span class="num">13</span><span>automated close and data controls</span></li>
-              <li><span class="num">19</span><span>automated tests passing on every update</span></li>
-            </ul>
+          <div class="p-body">
             <ul class="points">
               <li>A SQL star schema with 10 reporting views and 15 analysis queries: financial statements, budget vs. actual, AR aging, DSO and cash flow for a simulated $50M distributor.</li>
               <li>Traced a $459K shortfall in simulated FY2025 gross profit to below-budget sales <span class="nw">(&minus;$481K)</span> using a SQL variance bridge; gross margin held slightly above budget <span class="nw">(+$23K)</span>.</li>
               <li>A Python pipeline with month-end close controls and a revenue forecast that averaged 2.1% error on held-out simulated FY2025 data versus 2.3% for the baseline. Benchmarked 15 financial ratios against 8 public distributors using SEC filings.</li>
             </ul>
+            <div class="ev" role="group" aria-label="Evidence for Financial Analytics">
+              <span class="ev-h" aria-hidden="true">See it</span>
+              <button type="button" data-ev="chip" data-chip='.fa-chips [data-view="lines"]'>Variance by product line</button>
+              <button type="button" data-ev="focus" data-target=".fa-visual pre">Read the SQL</button>
+            </div>
             <details class="built">
               <summary>Details</summary>
               <p class="tools">SQL · Python · pandas · Power BI · DAX · GitHub Actions</p>
@@ -438,35 +540,11 @@
       </div>
     </section>
 
-    <!-- ===================== Experience ===================== -->
-    <section class="section" id="experience" aria-labelledby="experience-h">
-      <div class="wrap section-grid">
-        <div class="section-label">
-          <span class="idx">02</span>
-          <h2 id="experience-h"><span class="h-ring">Experience</span></h2>
-        </div>
-        <article class="fx-card fx-pink">
-          <div class="role-head">
-            <h3>Financial Analyst</h3>
-            <span class="dates">Dec 2022 – Jan 2026</span>
-          </div>
-          <p class="org">K&amp;K Tint, Miami, FL <span>· Hybrid · Automotive, residential and commercial window tinting</span></p>
-          <ul class="points">
-            <li><strong>Financial reporting.</strong> Tracked daily revenue and operating expenses in Excel for about 30 jobs a week, an estimated $390K in annualized revenue.</li>
-            <li><strong>Budget and variance analysis.</strong> Compared actual expenses with monthly budgets across 12 categories in Excel to explain variances, and checked past forecasts against results to refine later projections.</li>
-            <li><strong>Forecasting.</strong> Forecasted next month&rsquo;s revenue and expenses from six months of historical performance and seasonal demand to support the owner&rsquo;s budgeting and resource allocation.</li>
-            <li><strong>Pricing and profitability.</strong> Evaluated pricing against costs for 3 service lines (tint packages, ceramic, windshield) to assess profitability and recommended pricing adjustments to the owner.</li>
-            <li><strong>Reporting to the owner.</strong> Presented financial results, spending trends and projections directly to the owner to inform budget and spending decisions.</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
     <!-- ===================== Skills ===================== -->
     <section class="section" id="skills" aria-labelledby="skills-h">
       <div class="wrap section-grid">
         <div class="section-label">
-          <span class="idx">03</span>
+          <span class="idx">04</span>
           <h2 id="skills-h">Skills<svg class="h-ico" aria-hidden="true"><use href="#i-bars"/></svg></h2>
         </div>
         <div class="skills">
@@ -487,46 +565,6 @@
             <h3>Systems</h3>
             <ul><li>ETL and data pipelines</li><li>Data validation</li><li>CI/CD with GitHub Actions</li><li>Process documentation</li></ul>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== Education ===================== -->
-    <section class="section" id="education" aria-labelledby="education-h">
-      <div class="wrap section-grid">
-        <div class="section-label">
-          <span class="idx">04</span>
-          <h2 id="education-h"><span class="h-box h-yellow">Education</span></h2>
-        </div>
-        <div>
-          <article class="edu-item fx-card fx-yellow">
-            <div class="role-head">
-              <h3>University of Central Florida</h3>
-              <span class="dates">May 2026</span>
-            </div>
-            <p class="org">B.S. Business Administration, Finance <span>· Minor in Computer Science</span></p>
-            <ul class="points">
-              <li>Coursework: Intermediate Corporate Finance, Commercial Bank Management, Managerial Accounting, Intermediate Microeconomics, Computer Science II.</li>
-              <li>Microsoft Office Specialist: Excel 2019 Expert.</li>
-            </ul>
-          </article>
-          <article class="edu-item edu-projects">
-            <h3>Academic projects</h3>
-            <div class="tomb-grid">
-              <div class="tomb tomb-blue">
-                <p class="tomb-tag">Costco capstone &middot; 2026</p>
-                <p class="tomb-num">$150M</p>
-                <p class="tomb-label">Proposed retail-media platform</p>
-                <p class="tomb-text">Projected cash flows from Costco&rsquo;s 10-K filings and ran NPV analysis at an assigned 8.9% discount rate (WACC) on a team of five that recommended the platform. Ran sensitivity analysis to test how changes in key assumptions affected NPV.</p>
-              </div>
-              <div class="tomb tomb-pink">
-                <p class="tomb-tag">Apple vs. Microsoft &middot; 2025</p>
-                <p class="tomb-num">MSFT</p>
-                <p class="tomb-label">Recommended: Microsoft</p>
-                <p class="tomb-text">DCF, CAPM and WACC valuation built from SEC filings. Recommended based on its financial fundamentals, lower estimated cost of debt and long-term growth opportunities.</p>
-              </div>
-            </div>
-          </article>
         </div>
       </div>
     </section>
@@ -629,8 +667,8 @@
   <nav class="dock" aria-label="Quick sections">
     <ul>
       <li><a href="#top">Home</a></li>
-      <li><a href="#work">Work</a></li>
       <li><a href="#experience">Experience</a></li>
+      <li><a href="#work">Work</a></li>
       <li><a href="#about">About</a></li>
     </ul>
   </nav>
@@ -798,7 +836,7 @@
       var viewer = (function () {
         var bar = document.getElementById("lb-bar"), vid = document.getElementById("lb-vid"), modes = document.getElementById("lb-modes");
         var cards = Array.prototype.slice.call(document.querySelectorAll(".shot[data-full]"));
-        var none = { fill: function () {}, stop: function () {} };
+        var none = { fill: function () {}, stop: function () {}, mode: function () {} };
         if (!bar || !vid || !modes || !cards.length) return none;
         var pill = modes.querySelector(".bt-pill"), btns = modes.querySelectorAll("button"), stage = lb.querySelector(".lb-stage");
         var TYPES = { mp4: 'video/mp4; codecs="avc1.640028"', webm: 'video/webm; codecs="vp9"' }, slide = null;
@@ -894,7 +932,7 @@
           e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1, false);
         });
         window.addEventListener("resize", function () { if (lb.open) place(false); });
-        return { fill: fill, stop: stop };
+        return { fill: fill, stop: stop, mode: function (m) { if (!modes.hidden) { mode(m); requestAnimationFrame(function () { place(false); }); } } };
       })();
 
       // Puts a card's picture in the dialog: at once the one the card already shows, and the full-size file replaces
@@ -917,10 +955,11 @@
           viewer.fill(card, failed);
         });
       }
-      function openFrom(card) {
+      function openFrom(card, startMode) {
         if (lbBusy || lb.open) return;
         lbBusy = true;
         show(card).then(function () {
+          if (startMode === "vid") viewer.mode("vid");
           stopAll();
           lb.showModal();
           if (calm()) {
@@ -975,6 +1014,23 @@
           if (lb.showModal) openFrom(b);
           else window.open("assets/img/" + b.getAttribute("data-full") + "-" + current() + ".webp", "_blank");
         });
+      });
+      // Concept 2 (Jan 2, 2027): evidence actions under each case study's points. Each names what it shows and does it
+      // at once: open the viewer on the recording or the screenshot, switch a chart to a split and bring it into
+      // view, or move to the SQL excerpt. Focus follows the thing shown, and returns here when the viewer closes.
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest(".ev button"); if (!b) return;
+        var kind = b.getAttribute("data-ev"), smooth = calm() ? "auto" : "smooth";
+        if (kind === "rec" || kind === "enlarge") {
+          var card = document.querySelector('.shot[data-full="' + b.getAttribute("data-card") + '"]');
+          if (card && lb.showModal) openFrom(card, kind === "rec" ? "vid" : "");
+        } else if (kind === "chip") {
+          var chip = document.querySelector(b.getAttribute("data-chip"));
+          if (chip) { if (chip.getAttribute("aria-pressed") !== "true") chip.click(); chip.focus({ preventScroll: true }); chip.closest(".chart, .fa-visual").scrollIntoView({ block: "nearest", behavior: smooth }); }
+        } else if (kind === "focus") {
+          var t = document.querySelector(b.getAttribute("data-target"));
+          if (t) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: "nearest", behavior: smooth }); }
+        }
       });
       // Every way out (backdrop, the close button, Escape) shrinks it back into its card; focus returns to the card.
       lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });

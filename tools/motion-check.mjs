@@ -61,7 +61,7 @@ const groups = {
     const first = await s.page.evaluate(covered);
     ok(first.length > 0 && first.every((c) => !c.on && /mo-wait/.test(c.cls)), "desktop: titles below the screen wait, none in view is covered", JSON.stringify(first));
     const seen = [];
-    for (const id of ["work", "experience", "skills", "education", "about", "contact"]) {
+    for (const id of await s.page.evaluate(() => [...document.querySelectorAll("main > section")].slice(1).map((x) => x.id))) {
       await s.show(`#${id} h2`);
       const ran = await s.until((i) => { const e = document.querySelector(`#${i} .mo-in, #${i}.mo-in, #${i} h2.mo-in`); return !!e; }, id, 1500);
       const done = await s.until((i) => !document.querySelector(`#${i} .mo-wait, #${i} .mo-in`), id, 2000);
@@ -349,7 +349,7 @@ const groups = {
     const s = await open({});
     const order = [];
     for (let i = 0; i < 12; i++) { await s.page.keyboard.press("Tab"); order.push(await s.page.evaluate(() => { const a = document.activeElement; return (a.id || a.getAttribute("aria-label") || a.textContent.trim()).slice(0, 18) + (getComputedStyle(a).outlineStyle !== "none" || getComputedStyle(a).boxShadow !== "none" ? "" : "!"); })); }
-    const want = ["Skip to content", "Alan Muniz", "Work", "Experience", "Skills", "Education", "About", "Contact", "LinkedIn", "theme-toggle", "Resume", "tw-toggle"];
+    const want = ["Skip to content", "Alan Muniz", "Experience", "Education", "Work", "Skills", "About", "Contact", "LinkedIn", "theme-toggle", "Resume", "tw-toggle"];
     ok(order.join() === want.join(), "keyboard: the tab order through the header is unchanged and every stop shows focus", order.join());
     const land = async (act) => { await act(); await s.page.waitForFunction(() => new Promise((r) => { let y = scrollY, n = 0; const t = () => { n = scrollY === y ? n + 1 : 0; y = scrollY; n > 8 ? r(true) : requestAnimationFrame(t); }; t(); })); return s.page.evaluate(() => ({ hash: location.hash, y: Math.round(scrollY) })); };
     await s.page.locator('.site-nav a[href="#about"]').focus(); const a = await land(() => s.page.keyboard.press("Enter"));
@@ -360,6 +360,41 @@ const groups = {
     const cur = await s.page.evaluate(() => [...document.querySelectorAll('.site-nav a[aria-current="true"]')].map((x) => x.textContent).join());
     ok(cur === "Work" && !s.errors.length, "the nav marks the section in view", cur);
     await s.close();
+  },
+
+  // Concept 2: the resume and the finance positioning are in the first screen, the track record and the evidence actions work.
+  async concept() {
+    for (const width of WIDTHS) {
+      const s = await open({ width });
+      const r = await s.page.evaluate(() => { const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; };
+        const cv = [...document.querySelectorAll('a[href^="resume/Alan_Muniz_Resume.pdf"]')].filter(vis).length, h1 = vis(document.getElementById("hero-h")), intro = document.querySelector(".hero .intro").getBoundingClientRect().top < innerHeight;
+        const fa = document.querySelector(".hero a.hero-finance-link"), order = [...document.querySelectorAll("main > section")].map((x) => x.id).join(), nav = [...document.querySelectorAll(".site-nav a")].map((a) => a.getAttribute("href")).join();
+        return { cv, h1, intro, fa: !!fa && fa.getAttribute("href") === "#case-fa" && fa.getBoundingClientRect().width > 0, faTop: fa ? Math.round(fa.getBoundingClientRect().top) : -1, vh: innerHeight, order, nav,
+          cases: [...document.querySelectorAll("#work .project")].map((x) => x.id).join(), route: [...document.querySelectorAll(".route a")].map((a) => a.getAttribute("href")).join() }; });
+      ok(r.cv >= 1 && r.h1 && r.intro, `${width}px: the whole headline, the start of the intro and a resume link are in the first screen`, JSON.stringify(r));
+      ok(r.fa && r.order === "top,experience,education,work,skills,about,contact" && r.nav === "#experience,#education,#work,#skills,#about,#contact" && r.cases === "case-adequate,case-draft,case-fa" && r.route === "#experience,#education,#work",
+        `${width}px: resume order of sections and nav, project order Adequate, Draft Assistant, Financial Analytics, and the Financial Analytics shortcut in the hero`, JSON.stringify(r));
+      await s.close();
+    }
+    for (const width of [1440, 390]) {
+      const s = await open({ width }), tap = (sel) => width < 700 ? s.page.locator(sel).tap() : s.page.locator(sel).click();
+      await s.show("#case-adequate .ev"); await s.until(() => document.querySelector("#case-adequate .img-dark").naturalWidth);
+      await tap('#case-adequate .ev [data-ev="rec"]'); const open1 = await s.until(() => document.getElementById("lightbox").open);
+      const plays = await s.until(() => { const v = document.getElementById("lb-vid"); return !v.hidden && !v.paused && v.currentTime > 0; }, null, 9000);
+      const st = await s.page.evaluate(() => ({ name: document.getElementById("lb-name").textContent, modes: [...document.querySelectorAll("#lb-modes button")].map((b) => b.getAttribute("aria-pressed")).join() }));
+      await s.page.keyboard.press("Escape"); await s.until(() => !document.getElementById("lightbox").open);
+      const back = await s.page.evaluate(() => document.activeElement.matches('#case-adequate .ev [data-ev="rec"]'));
+      ok(open1 && plays && st.name === "Adequate" && st.modes === "false,true" && back, `${width}px evidence: Watch the recording opens the viewer on Adequate's recording, and Escape returns focus to that button`, JSON.stringify(st) + back);
+      await tap('#case-adequate .ev [data-chip*="season"]'); await wait(700);
+      const chip = await s.page.evaluate(() => { const c = document.querySelector('#bt [data-split="season"]'), r = document.getElementById("bt").getBoundingClientRect(); return { on: c.getAttribute("aria-pressed"), focus: document.activeElement === c, rows: [...document.querySelectorAll("#bt-rows .bt-g")].map((g) => g.getAttribute("aria-label")).join("|"), seen: r.top < innerHeight && r.bottom > 0 }; });
+      ok(chip.on === "true" && chip.focus && chip.seen && chip.rows === "2023: Adequate 3.30 vs season average 3.80, 13% lower|2026: Adequate 3.16 vs season average 4.05, 22% lower", `${width}px evidence: Backtest by season switches the chart, shows it and moves focus to its chip`, JSON.stringify(chip));
+      await s.show("#case-fa .ev"); await tap('#case-fa .ev [data-chip*="lines"]'); await wait(300); await tap('#case-fa .ev [data-ev="focus"]'); await wait(500);
+      const fa = await s.page.evaluate(() => ({ lines: !document.querySelector(".fa-lines").hidden, pre: document.activeElement.tagName, seen: document.querySelector(".fa-visual pre").getBoundingClientRect().top < innerHeight }));
+      ok(fa.lines && fa.pre === "PRE" && fa.seen, `${width}px evidence: Variance by product line switches the chart; Read the SQL moves focus to the query`, JSON.stringify(fa));
+      const land = await s.page.evaluate(async () => { const out = []; for (const a of document.querySelectorAll(".route a")) { a.click(); await new Promise((r) => { let y = -1, n = 0; const t = () => { n = scrollY === y ? n + 1 : 0; y = scrollY; n > 12 ? r() : requestAnimationFrame(t); }; setTimeout(t, 100); }); out.push(location.hash + ":" + Math.round(document.querySelector(location.hash).getBoundingClientRect().top)); } return out; });
+      ok(land.every((x) => { const t = +x.split(":")[1]; return t >= -2 && t <= 130; }) && land.map((x) => x.split(":")[0]).join() === "#experience,#education,#work" && !s.errors.length, `${width}px track record: each stop lands on its section under the header`, land.join(" ") + s.errors.join(";"));
+      await s.close();
+    }
   },
 
   // Utility pages stay static: no animation of any kind, and Home goes home. Plus sideways scroll and unexpected shifts.

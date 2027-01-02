@@ -128,6 +128,17 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Backtest explorer (Dec 7, 2026):** chip switch (All, By position, By season; "By week" until Dec 23, 2026) with the sliding pill; bars grow 240ms on first view and on switch; Reduce Motion: no growth or slide. Figures come from one backtest report (Dec 23, 2026: 2,107 forecasts from 2023 and 2026 through Week 15, seasons not used for tuning); update them together, with the hero figure and the résumé.
 - **Never:** staggered card reveals, scroll-triggered animations, parallax, except exactly what the next section allows.
 
+### Concept 2: editorial, evidence first (Jan 2, 2027, draft)
+
+One of three directions Alan asked to compare on Jan 2, 2027. It lives only on its own draft branch until he chooses. Tokens, type, colour blocks and every approved interaction are unchanged; the composition is not:
+
+- **Hero as a front page.** The headline runs the full width on two lines from 961px. Under a rule sit three columns: the intro with the resume button, project link and Financial Analytics shortcut; the **track record** (Financial Analyst 2022 to 2026, the UCF degree May 2026, independent projects today, oldest first, each a link to its section); and the badge, which hangs from that rule. On phones the order is headline, intro and actions, facts, track record, badge.
+- **Resume order.** Experience, Education, Selected Work, Skills, About, Contact; the nav, dock and section numbers follow. Inside Selected Work the project order is unchanged: Adequate, Draft Assistant, Financial Analytics.
+- **K&K figures.** The Experience card opens with four figures taken from its own points ($390K, about 30 jobs a week, 12 categories, 3 service lines). Keep them in step with those points and the resume.
+- **Project spreads.** Each project is a full-width spread: a numbered title band with its links, the three key figures across in display type, then the picture (two thirds) beside its findings, and for Adequate the backtest across the full width.
+- **Evidence actions.** Under each project's points, buttons that name what they show and do it at once: watch the recording or enlarge the screenshot (the shared viewer), switch a chart to a split, read the SQL. Focus follows what is shown and returns to the button when the viewer closes.
+- **Tradeoffs:** Selected Work starts lower on the page than today, and the page is longer on desktop because each spread is taller.
+
 ### Motion experiment (Jan 2, 2027)
 
 A narrow exception Alan asked for on Jan 2, 2027 ("restrained, approved motion experiment"), after a reel that named seven techniques. It is an experiment in a draft PR until he approves it; if he drops it, delete this section and the "Motion experiment" block at the end of `assets/style.css`. Every earlier decision stays: dark-first neo-brutal blocks, full-width Archivo 900, hard shadows, solid accents, no gradients or glass, and all approved interactions (badge, typewriter, nav and dock, previews, lightbox, charts, contact board, theme).
